@@ -33,20 +33,53 @@ const revalidateSlug = (slug?: string | null) => {
 export const revalidatePage: CollectionAfterChangeHook = ({
   doc,
   previousDoc,
-  req: { payload, context },
+  req,
 }) => {
+  const { payload, context } = req
   // Standalone scripts (the seeders) have no Next request store, so
   // revalidatePath() throws there and would abort the write.
   if (context?.skipRevalidate) return doc
 
-  payload.logger.info(`Revalidating page ${pathFor(doc?.slug) ?? '(no slug)'}`)
-  revalidateSlug(doc?.slug)
+  // Only bust caches when the PUBLISHED output can have changed. Draft saves —
+  // including the 400ms autosaves fired continuously while someone types in
+  // the admin panel — leave the published version untouched, so evicting the
+  // prerendered route and data cache for them only forces pointless dynamic
+  // re-renders for every public visitor (and clears the client router cache,
+  // making navigation slow site-wide while anyone is editing).
+  const isPublished = doc?._status === 'published'
+  const wasPublished = previousDoc?._status === 'published'
 
-  // A renamed slug leaves the old URL and old data tag cached, so clear those too.
-  if (previousDoc?.slug && previousDoc.slug !== doc?.slug) {
-    payload.logger.info(`Revalidating old page path ${pathFor(previousDoc.slug)}`)
-    revalidateSlug(previousDoc.slug)
+  // A draft save (REST `?draft=true` — every admin-panel autosave and "Save
+  // Draft" click) writes ONLY to the versions table; the published copy in the
+  // main table is untouched, so there is nothing to revalidate. Crucially, a
+  // draft saved ON TOP of a published page also arrives here as
+  // `previousDoc._status === 'published' && doc._status === 'draft'` — the exact
+  // same shape as a real unpublish — so the query flag is the discriminator.
+  // Real unpublishes (reject / request-changes via ReviewControls, or the admin
+  // Unpublish action) are non-draft updates and keep draft !== 'true'.
+  const queryDraft = (req as { query?: { draft?: unknown } })?.query?.draft
+  const isDraftSave = queryDraft === 'true' || queryDraft === true
+
+  if (isPublished) {
+    // Publish, approve (guard flips _status to published), or an admin edit to
+    // a live page — the public content changed, bust it.
+    payload.logger.info(`Revalidating page ${pathFor(doc?.slug) ?? '(no slug)'}`)
+    revalidateSlug(doc?.slug)
+
+    // A renamed slug leaves the old URL and old data tag cached, so clear those too.
+    if (previousDoc?.slug && previousDoc.slug !== doc?.slug) {
+      payload.logger.info(`Revalidating old page path ${pathFor(previousDoc.slug)}`)
+      revalidateSlug(previousDoc.slug)
+    }
+  } else if (wasPublished && !isDraftSave) {
+    // Unpublish / reject / request-changes on a live page: the cached copy must
+    // stop being served, so bust the slug it was published under.
+    payload.logger.info(`Revalidating unpublished page ${pathFor(previousDoc?.slug) ?? '(no slug)'}`)
+    revalidateSlug(previousDoc?.slug)
+    if (doc?.slug && doc.slug !== previousDoc?.slug) revalidateSlug(doc.slug)
   }
+  // Draft → draft (autosaves, submissions for approval, editor saves): nothing
+  // public changed — keep every cache layer intact.
 
   return doc
 }
