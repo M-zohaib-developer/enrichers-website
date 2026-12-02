@@ -1,31 +1,40 @@
 import type { Access, FieldAccess } from 'payload'
 
-/** Admin can read every user; editor only their own record. */
+import { hasPermission } from '@/access/permissions'
+
+type ReqUser = Parameters<typeof hasPermission>[0] & { id?: number | string }
+
+/** "Manage users" can read every user; everyone else only their own record. */
 export const usersReadAccess: Access = ({ req }) => {
-  const role = req?.user?.role
-  if (role === 'admin') return true
-  if (role === 'editor') return { id: { equals: req.user!.id } }
-  return false
+  const user = req?.user as ReqUser
+  if (!user) return false
+  if (hasPermission(user, 'manageUsers')) return true
+  return { id: { equals: user.id } }
 }
 
 /**
- * Admin can update any user. Editor can update their own non-role fields
- * (email/password). Field-level `role` access blocks editors from self-promoting.
+ * "Manage users" can update any user. Everyone else only their own non-privileged
+ * fields (email/password). Field-level access on `permissions`/`role` blocks
+ * self-promotion.
  */
 export const usersUpdateAccess: Access = ({ req }) => {
-  const role = req?.user?.role
-  if (role === 'admin') return true
-  if (role === 'editor') return { id: { equals: req.user!.id } }
-  return false
+  const user = req?.user as ReqUser
+  if (!user) return false
+  if (hasPermission(user, 'manageUsers')) return true
+  return { id: { equals: user.id } }
 }
 
-/** `role` field: admin reads/writes anyone; editor can READ their own but never WRITE it. */
-export const roleFieldRead: FieldAccess = ({ req, doc }) => {
-  const u = req?.user
-  if (!u) return false
-  if (u.role === 'admin') return true
-  if (u.role === 'editor') return doc?.id === u.id
-  return false
+/**
+ * `permissions` group + derived `role`: "Manage users" reads/writes anyone;
+ * other users can READ their own (the admin UI gates buttons on it) but never
+ * WRITE them on any record.
+ */
+export const permissionsFieldRead: FieldAccess = ({ req, doc }) => {
+  const user = req?.user as ReqUser
+  if (!user) return false
+  if (hasPermission(user, 'manageUsers')) return true
+  return doc?.id === user.id
 }
 
-export const roleFieldUpdate: FieldAccess = ({ req }) => req?.user?.role === 'admin'
+export const permissionsFieldUpdate: FieldAccess = ({ req }) =>
+  hasPermission(req?.user as ReqUser, 'manageUsers')

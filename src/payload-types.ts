@@ -1991,6 +1991,48 @@ export interface Form {
  */
 export interface User {
   id: number;
+  /**
+   * Tick exactly what this user is allowed to do. A user with none of these can log in but cannot change anything.
+   */
+  permissions?: {
+    /**
+     * Can add new pages (as drafts).
+     */
+    createPages?: boolean | null;
+    /**
+     * Can edit pages that are in Draft or Changes Requested. Pages that are Pending or Approved stay locked unless the user also has "Approve & publish".
+     */
+    editPages?: boolean | null;
+    /**
+     * Can send a draft to the approval queue.
+     */
+    submitForApproval?: boolean | null;
+    /**
+     * Can approve, publish, unpublish, reject and request changes. Edits by this user go live immediately. Also receives "submitted for approval" emails.
+     */
+    approvePublish?: boolean | null;
+    deletePages?: boolean | null;
+    /**
+     * Can upload, edit and delete images and documents. Shows the Media tab.
+     */
+    manageMedia?: boolean | null;
+    /**
+     * Can build forms and read form submissions. Shows the Forms tabs.
+     */
+    manageForms?: boolean | null;
+    /**
+     * Can edit the site header and footer. Shows those tabs.
+     */
+    editHeaderFooter?: boolean | null;
+    /**
+     * Can create, edit, delete users and set these permissions. Shows the Users tab.
+     */
+    manageUsers?: boolean | null;
+    /**
+     * Can change Settings (WhatsApp button, SMTP, YouTube).
+     */
+    editSettings?: boolean | null;
+  };
   role: 'admin' | 'editor';
   updatedAt: string;
   createdAt: string;
@@ -3541,6 +3583,20 @@ export interface BlogArticlesSelect<T extends boolean = true> {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  permissions?:
+    | T
+    | {
+        createPages?: T;
+        editPages?: T;
+        submitForApproval?: T;
+        approvePublish?: T;
+        deletePages?: T;
+        manageMedia?: T;
+        manageForms?: T;
+        editHeaderFooter?: T;
+        manageUsers?: T;
+        editSettings?: T;
+      };
   role?: T;
   updatedAt?: T;
   createdAt?: T;

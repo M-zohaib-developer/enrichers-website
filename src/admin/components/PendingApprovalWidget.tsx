@@ -3,18 +3,21 @@ import config from '@payload-config'
 import { headers as nextHeaders } from 'next/headers'
 import Link from 'next/link'
 
+import { hasPermission } from '@/access/permissions'
+
 /**
- * Dashboard widget — admin-only list of pages awaiting approval.
+ * Dashboard widget — list of pages awaiting approval, shown only to users
+ * with the "Approve & publish" permission.
  *
  * Rendered via `admin.components.afterDashboard`. Reads the current user from
- * the admin's session cookie, returns nothing for editors / anonymous so the
- * widget simply doesn't appear outside the admin role.
+ * the admin's session cookie, returns nothing for anyone else so the widget
+ * simply doesn't appear for non-reviewers.
  */
 export default async function PendingApprovalWidget() {
   const payload = await getPayload({ config })
   const headers = await nextHeaders()
   const { user } = await payload.auth({ headers })
-  if (!user || (user as any).role !== 'admin') return null
+  if (!user || !hasPermission(user as any, 'approvePublish')) return null
 
   const { docs, totalDocs } = await payload.find({
     collection: 'pages',

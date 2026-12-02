@@ -4,14 +4,16 @@ import { useAuth, useDocumentInfo } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import { hasPermission } from '@/access/permissions'
+
 type Status = 'draft' | 'pending' | 'changes_requested' | 'approved'
 
 /**
  * Edit-view action bar rendered via `admin.components.beforeDocumentControls`.
  *
- * Buttons are role- and status-aware. They are a UI shortcut only — every
- * action calls PATCH /api/pages/:id and the `pagesReviewGuard` hook is what
- * actually enforces the workflow.
+ * Buttons are permission- and status-aware. They are a UI shortcut only —
+ * every action calls PATCH /api/pages/:id and the `pagesReviewGuard` hook is
+ * what actually enforces the workflow.
  */
 export default function ReviewControls() {
   const { user } = useAuth()
@@ -22,12 +24,13 @@ export default function ReviewControls() {
   const [modalOpen, setModalOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const role = (user as any)?.role as 'admin' | 'editor' | undefined
+  const canApprove = hasPermission(user as any, 'approvePublish')
+  const canSubmit = hasPermission(user as any, 'submitForApproval')
   const doc = docInfo?.initialData || docInfo?.data
   const status: Status | undefined = doc?.reviewStatus
   const docId = docInfo?.id
 
-  if (!role || !docId || !status) return null
+  if (!user || !docId || !status) return null
 
   const patch = async (payload: Record<string, unknown>) => {
     setBusy(true)
@@ -105,8 +108,8 @@ export default function ReviewControls() {
     <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '.5rem', margin: '.75rem 0' }}>
       {badgeFor(status)}
 
-      {/* EDITOR actions */}
-      {role === 'editor' && (status === 'draft' || status === 'changes_requested') && (
+      {/* Submit action (users who can submit but not approve) */}
+      {!canApprove && canSubmit && (status === 'draft' || status === 'changes_requested') && (
         <button
           type="button"
           style={primary}
@@ -117,8 +120,8 @@ export default function ReviewControls() {
         </button>
       )}
 
-      {/* ADMIN actions on a pending page */}
-      {role === 'admin' && status === 'pending' && (
+      {/* Reviewer actions on a pending page */}
+      {canApprove && status === 'pending' && (
         <>
           <button
             type="button"

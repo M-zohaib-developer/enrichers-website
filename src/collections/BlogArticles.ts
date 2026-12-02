@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { hasAnyPagePermission } from '@/access/permissions'
+
 /**
  * BlogArticles is a nav-only collection.
  *
@@ -20,7 +22,9 @@ export const BlogArticles: CollectionConfig = {
     plural: 'Blog Articles',
   },
   admin: {
-    hidden: () => false,
+    // Blog documents live in the Pages collection, so this nav-only tab
+    // follows the same page permissions as the Pages tab.
+    hidden: ({ user }) => !hasAnyPagePermission(user as any),
     components: {
       views: {
         list: {

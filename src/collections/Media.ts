@@ -1,13 +1,19 @@
 import type { CollectionConfig } from 'payload'
 
+import { can, hiddenWithout } from '@/access/permissions'
+
 export const Media: CollectionConfig = {
   slug: 'media',
   access: {
     read: () => true,
+    create: can('manageMedia'),
+    update: can('manageMedia'),
+    delete: can('manageMedia'),
   },
   admin: {
     useAsTitle: 'alt',
     description: 'Images used in blocks, and PDF documents such as licences and disclosures.',
+    hidden: hiddenWithout('manageMedia'),
   },
   fields: [
     {

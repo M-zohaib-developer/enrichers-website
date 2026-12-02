@@ -1,5 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
+import { can, hiddenWithout } from '@/access/permissions'
 import { revalidateSettings } from './hooks/revalidateSettings'
 
 /**
@@ -12,12 +13,18 @@ import { revalidateSettings } from './hooks/revalidateSettings'
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: 'Settings',
-  access: { read: () => true },
+  access: {
+    read: () => true,
+    // Only users with the "Edit site settings" permission may change these —
+    // previously any logged-in user could.
+    update: can('editSettings'),
+  },
   admin: {
     // Own sidebar heading "Settings" (separate from the "Globals" group that
     // holds Header/Footer), matching how Collections/Globals are grouped.
     group: 'Settings',
     description: 'Site-wide settings, such as the floating WhatsApp button.',
+    hidden: hiddenWithout('editSettings'),
   },
   fields: [
     {

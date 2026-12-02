@@ -4,7 +4,7 @@ import { getPayload } from 'payload'
 
 import config from '@/payload.config'
 import { RenderHomeBlocks } from '@/blocks/HomeBlocks'
-import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { LivePreviewPage } from '@/components/LivePreviewPage'
 import { getCachedPageBySlug } from '@/utilities/getCachedDocument'
 
 /**
@@ -64,10 +64,9 @@ export default async function ArticlePage({
 
   if (!page) notFound()
 
-  return (
-    <>
-      {draft && <LivePreviewListener />}
-      <RenderHomeBlocks blocks={(page.layout ?? []) as any} preview={draft} />
-    </>
-  )
+  // Draft (admin live preview): client-side renderer fed by the admin form's
+  // postMessage stream, so unsaved edits appear instantly without any DB write.
+  if (draft) return <LivePreviewPage initialPage={page as any} />
+
+  return <RenderHomeBlocks blocks={(page.layout ?? []) as any} />
 }

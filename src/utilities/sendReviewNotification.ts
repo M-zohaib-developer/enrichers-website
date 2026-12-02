@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer'
 import type { BasePayload } from 'payload'
 
 import { wrapEmail } from './emailTemplate'
+import { hasPermission } from '@/access/permissions'
 
 type Event = 'submitted' | 'approved' | 'changes_requested' | 'rejected'
 
@@ -68,7 +69,7 @@ export async function sendReviewNotification({
     }
 
     // Recipient resolution:
-    //   submitted → all admins (or override) — editor is notifying admins
+    //   submitted → everyone with "Approve & publish" (or override)
     //   approved / changes_requested / rejected → the original submitter
     let recipients: string[] = []
     if (event === 'submitted') {
@@ -76,15 +77,15 @@ export async function sendReviewNotification({
       if (override) {
         recipients = [override]
       } else {
-        const admins = await payload.find({
+        const users = await payload.find({
           collection: 'users',
-          where: { role: { equals: 'admin' } },
           depth: 0,
-          limit: 100,
+          limit: 200,
           overrideAccess: true,
         })
-        recipients = admins.docs
-          .map((a: any) => a.email)
+        recipients = users.docs
+          .filter((u: any) => hasPermission(u, 'approvePublish'))
+          .map((u: any) => u.email)
           .filter((e: string | undefined): e is string => Boolean(e))
       }
     } else if (submittedBy?.email) {

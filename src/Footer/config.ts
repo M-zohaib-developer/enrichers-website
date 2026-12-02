@@ -1,5 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
+import { can, hiddenWithout } from '@/access/permissions'
 import { link } from '@/fields/link'
 import { FALLBACK_SOCIAL } from './defaults'
 import { revalidateFooter } from './hooks/revalidateFooter'
@@ -31,6 +32,10 @@ export const Footer: GlobalConfig = {
   slug: 'footer',
   access: {
     read: () => true,
+    update: can('editHeaderFooter'),
+  },
+  admin: {
+    hidden: hiddenWithout('editHeaderFooter'),
   },
   fields: [
     {

@@ -6,21 +6,23 @@ import { pagesReviewGuard } from './hooks/pagesReviewGuard'
 import { pagesReviewAfterChange } from './hooks/pagesReviewAfterChange'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
-import { isAdmin, isAdminField } from '@/access/isAdmin'
-import { isAdminOrEditor } from '@/access/isAdminOrEditor'
+import { can, canField, hasAnyPagePermission } from '@/access/permissions'
 import { pagesUpdateAccess } from '@/access/pagesUpdateAccess'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
   access: {
     read: authenticatedOrPublished,
-    create: isAdminOrEditor,
+    create: can('createPages'),
     update: pagesUpdateAccess,
-    delete: isAdmin,
+    delete: can('deletePages'),
   },
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', 'reviewStatus', 'updatedAt'],
+    // Tab visibility follows the user's page permissions; the access rules
+    // above are what actually enforce it.
+    hidden: ({ user }) => !hasAnyPagePermission(user as any),
     components: {
       edit: {
         beforeDocumentControls: ['@/admin/components/ReviewControls#default'],
@@ -78,10 +80,11 @@ export const Pages: CollectionConfig = {
           siblingData?.reviewStatus === 'pending',
       },
       access: {
-        // Only admin can write a review note. Editors read it (they need to
-        // see the admin's feedback), but cannot silently blank it out.
-        update: isAdminField,
-        create: isAdminField,
+        // Only a reviewer ("Approve & publish") can write a review note.
+        // Editors read it (they need to see the feedback), but cannot
+        // silently blank it out.
+        update: canField('approvePublish'),
+        create: canField('approvePublish'),
       },
     },
     {
@@ -108,9 +111,11 @@ export const Pages: CollectionConfig = {
     },
   ],
   versions: {
-    drafts: {
-      autosave: { interval: 400 },
-    },
+    // Autosave is OFF on purpose: live preview streams the unsaved form state
+    // into the iframe via postMessage (see LivePreviewPage), so nothing needs
+    // to touch the database while someone is typing. Content is only written
+    // when the user clicks "Save changes" (draft) or "Publish changes".
+    drafts: true,
     maxPerDoc: 20,
   },
   hooks: {

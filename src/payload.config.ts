@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
 import { sendFormNotification } from './utilities/sendFormNotification'
+import { can, hiddenWithout } from './access/permissions'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -114,6 +115,16 @@ export default buildConfig({
       // Enrichers branded template. (Payload's own console-log adapter stays the
       // default for system emails; it is never used for form notifications.)
       formSubmissionOverrides: {
+        // Visitors must stay able to CREATE submissions from the public site;
+        // reading/deleting them in the admin needs the "Forms" permission.
+        access: {
+          create: () => true,
+          read: can('manageForms'),
+          delete: can('manageForms'),
+        },
+        admin: {
+          hidden: hiddenWithout('manageForms'),
+        },
         hooks: {
           afterChange: [
             async ({ doc, operation, req: { payload } }) => {
@@ -126,6 +137,16 @@ export default buildConfig({
         },
       },
       formOverrides: {
+        // Form definitions stay publicly readable (the frontend renders them);
+        // building/editing forms needs the "Forms" permission.
+        access: {
+          create: can('manageForms'),
+          update: can('manageForms'),
+          delete: can('manageForms'),
+        },
+        admin: {
+          hidden: hiddenWithout('manageForms'),
+        },
         fields: ({ defaultFields }) => ([
           // Rewrite the "Emails" array's admin descriptions so editors see the
           // full placeholder cheat-sheet instead of the plugin's one-liner.
