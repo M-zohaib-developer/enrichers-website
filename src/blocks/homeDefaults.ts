@@ -123,8 +123,8 @@ export const HOME_BLOCKS: any[] = [
   },
   {
     blockType: "readyWhenYouAre",
-    heading: "Ready when you are.",
-    body: "Start building real wealth. Open a PSX or PMEX account online, or speak with our team first.",
+    heading: "Start building real wealth.",
+    body: "Open a PSX or PMEX account online, or speak with our team first.",
     buttons: [
       { blockType: "primaryButton", label: "Open an Account", url: "/open-account/" },
       { blockType: "secondaryButton", label: "Talk to our Experts", url: "/contact-us/#consultation" },
