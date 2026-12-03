@@ -189,6 +189,16 @@ export default buildConfig({
             }
           }),
           {
+            name: 'notificationsTo',
+            type: 'text',
+            label: 'Send enquiries to',
+            admin: {
+              position: 'sidebar',
+              description:
+                'Email address(es) that receive every submission from this form. Separate multiple addresses with a comma. Leave blank to use the global address in Settings → Email (SMTP).',
+            },
+          },
+          {
             name: 'submitButtonColor',
             type: 'select',
             label: 'Submit Button Color',

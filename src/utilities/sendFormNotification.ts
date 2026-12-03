@@ -150,7 +150,6 @@ export async function sendFormNotification({
       return
     }
 
-    const notifyTo = settings.notificationsTo || settings.fromAddress
     const port = Number(settings.smtpPort ?? 587)
     const fromName = settings.fromName || 'Enrichers Investment Group'
     // Gmail only signs (DKIM) outbound mail when the From address matches the
@@ -186,6 +185,10 @@ export async function sendFormNotification({
         form = null
       }
     }
+
+    // Per-form "Send enquiries to" takes priority; falls back to the global
+    // setting (kept as a migration-safe fallback) then the From address.
+    const notifyTo = (form as any)?.notificationsTo || settings.notificationsTo || settings.fromAddress
 
     const sends: Promise<unknown>[] = []
     // If the form has admin-configured Emails, use ONLY those (same model as

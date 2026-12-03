@@ -74,16 +74,6 @@ export const SiteSettings: GlobalConfig = {
               admin: { description: 'Turn on once the SMTP details below are filled in.' },
             },
             {
-              name: 'notificationsTo',
-              type: 'text',
-              label: 'Send enquiries to',
-              defaultValue: 'connect@enrichers.com.pk',
-              admin: {
-                description: 'The address that receives every form enquiry.',
-                condition: (data) => Boolean(data?.smtpEnabled),
-              },
-            },
-            {
               name: 'reviewNotifyOverrideTo',
               type: 'text',
               label: 'Send page-review notifications to (optional override)',

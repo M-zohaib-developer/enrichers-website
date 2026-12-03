@@ -1969,6 +1969,10 @@ export interface Form {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Email address(es) that receive every submission from this form. Separate multiple addresses with a comma. Leave blank to use the global address in Settings → Email (SMTP).
+   */
+  notificationsTo?: string | null;
   submitButtonColor?: ('primary' | 'dark' | 'outline' | 'ghost') | null;
   /**
    * Optional icon name, for example arrow-right.
@@ -3837,6 +3841,7 @@ export interface FormsSelect<T extends boolean = true> {
         message?: T;
         id?: T;
       };
+  notificationsTo?: T;
   submitButtonColor?: T;
   submitButtonIcon?: T;
   step1Heading?: T;
@@ -4191,10 +4196,6 @@ export interface SiteSetting {
    */
   smtpEnabled?: boolean | null;
   /**
-   * The address that receives every form enquiry.
-   */
-  notificationsTo?: string | null;
-  /**
    * Leave blank to notify every admin when an editor submits a page. Fill in to send review emails to a single address instead (e.g. editor-queue@enrichers.com.pk).
    */
   reviewNotifyOverrideTo?: string | null;
@@ -4489,7 +4490,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   whatsappUrl?: T;
   whatsappTooltip?: T;
   smtpEnabled?: T;
-  notificationsTo?: T;
   reviewNotifyOverrideTo?: T;
   fromName?: T;
   fromAddress?: T;
