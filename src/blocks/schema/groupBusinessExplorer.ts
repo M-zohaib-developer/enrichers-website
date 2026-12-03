@@ -52,11 +52,11 @@ export const groupBusinessExplorer: Block = {
           relationTo: 'media',
           label: 'Panel image (LP:2) — optional',
           admin: {
-            description: 'Fills the square panel for this business. Leave empty to show the icon instead.',
+            description: 'Fills the portrait panel for this business. Leave empty to show the icon instead.',
             components: {
               Description: {
                 path: '@/fields/ImageGuide#ImageGuide',
-                clientProps: { size: '1000 × 1000', ratio: 1, hint: 'Square business photo (LP:2) — falls back to the icon' },
+                clientProps: { size: '800 × 1000', ratio: 0.8, hint: 'Portrait business photo 4:5 (LP:2) — falls back to the icon' },
               },
             },
           },

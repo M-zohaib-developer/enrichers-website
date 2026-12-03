@@ -768,7 +768,7 @@ export interface Page {
               url?: string | null;
               icon?: ('document' | 'development' | 'agriculture' | 'research' | 'hospitality') | null;
               /**
-               * Fills the square panel for this business. Leave empty to show the icon instead.
+               * Fills the portrait panel for this business. Leave empty to show the icon instead.
                */
               image?: (number | null) | Media;
               /**

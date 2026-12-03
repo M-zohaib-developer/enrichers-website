@@ -72,7 +72,7 @@ export const MarketHeroPreview: React.FC<PreviewProps> = ({ content }) => (
       </div>
       {/* right image */}
       <div style={{ flex: 1, minWidth: 0 }}>
-        <ItemImage src={content?.imageUrl} label="960×720" />
+        <ItemImage src={content?.imageUrl} label="1600×1280" />
       </div>
     </div>
   </Frame>
@@ -201,7 +201,7 @@ export const FounderStatementPreview: React.FC<PreviewProps> = ({ content }) => 
       </div>
       {/* portrait */}
       <div style={{ flex: 1, minWidth: 0 }}>
-        <ItemImage src={content?.imageUrl} fit="cover" />
+        <ItemImage src={content?.imageUrl} label="800×1000" fit="cover" />
       </div>
     </div>
   </Frame>
@@ -278,7 +278,7 @@ export const ImageTextFeaturePreview: React.FC<PreviewProps> = ({ content }) => 
   <Frame background={C.white} padding={0}>
     <div style={{ flex: 1, display: 'flex', gap: 0, minHeight: 0 }}>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <ItemImage src={content?.imageUrl} label="960×720" fit="cover" />
+        <ItemImage src={content?.imageUrl} label="1200×675" fit="cover" />
       </div>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4, padding: 10, justifyContent: 'center' }}>
         <Eyebrow color={C.blue} />
@@ -318,7 +318,7 @@ export const AgricultureFeaturePreview: React.FC<PreviewProps> = ({ content }) =
         ))}
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <ItemImage src={content?.imageUrl} label="960×720" fit="cover" />
+        <ItemImage src={content?.imageUrl} label="1200×675" fit="cover" />
       </div>
     </div>
   </Frame>
@@ -337,7 +337,7 @@ export const VideoTextFeaturePreview: React.FC<PreviewProps> = ({ content }) => 
       </div>
       {/* video thumbnail with play button */}
       <div style={{ flex: 1, position: 'relative', minWidth: 0 }}>
-        <ItemImage src={content?.imageUrl} label="1280×720" fit="cover" />
+        <ItemImage src={content?.imageUrl} label="1280×800" fit="cover" />
         <div style={{
           position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
           background: 'rgba(10,31,61,0.3)',
@@ -370,7 +370,7 @@ export const ImmersiveMediaGalleryPreview: React.FC<PreviewProps> = ({ content }
         <div style={{ flex: 1, display: 'flex', gap: 2, padding: '0 6px 6px', minHeight: 0 }}>
           {images.map((img, i) => (
             <div key={i} style={{ flex: 1, minWidth: 0, borderRadius: 3, overflow: 'hidden' }}>
-              <ItemImage src={img?.imageUrl} fit="cover" />
+              <ItemImage src={img?.imageUrl} label="1920×960" fit="cover" />
             </div>
           ))}
         </div>

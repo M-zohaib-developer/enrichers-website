@@ -26,7 +26,7 @@ export const agricultureFeature: Block = {
         components: {
           Description: {
             path: '@/fields/ImageGuide#ImageGuide',
-            clientProps: { size: '1200 × 800', ratio: 1.5, hint: '3:2 landscape — field, farm, or project photography' },
+            clientProps: { size: '1200 × 675', ratio: 1.78, hint: '16:9 landscape — field, farm, or project photography' },
           },
         },
       },

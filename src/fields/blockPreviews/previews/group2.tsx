@@ -121,11 +121,12 @@ export const BusinessGroupCardsPreview: React.FC<PreviewProps> = ({ content }) =
 
 export const GroupBusinessExplorerPreview: React.FC<PreviewProps> = ({ content }) => {
   const items = slots(content, 4, 4)
+  const activeItem = content?.items?.[0]
   return (
     <Frame background={C.white} padding={0}>
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
         {/* sidebar tabs */}
-        <div style={{ width: '28%', background: C.surface, borderRight: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', gap: 2, padding: 4 }}>
+        <div style={{ width: '24%', background: C.surface, borderRight: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', gap: 2, padding: 4 }}>
           {items.map((item, i) => (
             <div key={i} style={{
               padding: '3px 5px', borderRadius: 3, background: i === 0 ? C.navy : 'transparent',
@@ -142,6 +143,10 @@ export const GroupBusinessExplorerPreview: React.FC<PreviewProps> = ({ content }
           <Bar color={C.muted} height={2} width={78} />
           <Bar color={C.muted} height={2} width={62} />
           <Btn color={C.navy} width={30} />
+        </div>
+        {/* portrait image panel (4:5 ratio, ~340px wide in real UI) */}
+        <div style={{ width: '28%', flexShrink: 0, margin: 4, borderRadius: 3, overflow: 'hidden', aspectRatio: '4/5' }}>
+          <ItemImage src={activeItem?.imageUrl} label="800×1000" fit="cover" />
         </div>
       </div>
     </Frame>
@@ -248,12 +253,9 @@ export const PlatformDownloadsPreview: React.FC<PreviewProps> = ({ content }) =>
       <TextLine color="#ffffff" size={10} text={content?.heading} weight={700} width={60} />
       <div style={{ display: 'flex', gap: 4, flex: 1, minHeight: 0 }}>
         {platforms.map((p, i) => (
-          <div key={i} style={{ flex: 1, background: 'rgba(255,255,255,0.08)', borderRadius: 4, border: `1px solid rgba(255,255,255,0.15)`, padding: 5, display: 'flex', flexDirection: 'column', gap: 3, alignItems: 'center', minWidth: 0 }}>
-            <div style={{ width: 20, height: 20, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
-              {p?.imageUrl
-                ? <img src={p.imageUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-                : <div style={{ width: '100%', height: '100%', background: C.blue }} />
-              }
+          <div key={i} style={{ flex: 1, background: 'rgba(255,255,255,0.08)', borderRadius: 4, border: `1px solid rgba(255,255,255,0.15)`, padding: 5, display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+            <div style={{ aspectRatio: '4/3', borderRadius: 2, overflow: 'hidden', flexShrink: 0 }}>
+              <ItemImage src={p?.imageUrl} label="800×600" fit="contain" />
             </div>
             <Bar color="rgba(255,255,255,0.7)" height={2} width={80} />
             <div style={{ height: 6, width: '70%', borderRadius: 2, background: C.blue, flexShrink: 0 }} />
@@ -301,8 +303,8 @@ export const MarketResearchCardsPreview: React.FC<PreviewProps> = ({ content }) 
       <div style={{ display: 'flex', gap: 4, flex: 1, minHeight: 0 }}>
         {cards.map((card, i) => (
           <div key={i} style={{ flex: 1, background: C.surface, borderRadius: 4, overflow: 'hidden', border: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-            <div style={{ height: '45%', flexShrink: 0 }}>
-              <ItemImage src={card?.imageUrl} fit="cover" radius={0} />
+            <div style={{ aspectRatio: '5/7', flexShrink: 0 }}>
+              <ItemImage src={card?.imageUrl} label="900×1260" fit="cover" radius={0} />
             </div>
             <div style={{ flex: 1, padding: 4, display: 'flex', flexDirection: 'column', gap: 2 }}>
               <Bar color={C.blue} height={2} width={40} />
@@ -417,7 +419,7 @@ export const DestinationLocationShowcasePreview: React.FC<PreviewProps> = ({ con
       <div style={{ flex: 1, display: 'flex', gap: 0, minHeight: 0 }}>
         {/* hero image side */}
         <div style={{ flex: 1.2, minWidth: 0, position: 'relative' }}>
-          <ItemImage src={content?.imageUrl} fit="cover" label="960×1200" />
+          <ItemImage src={content?.imageUrl} fit="cover" label="1200×900" />
           <div style={{ position: 'absolute', bottom: 6, left: 6, right: 6 }}>
             <div style={{ background: 'rgba(10,31,61,0.75)', borderRadius: 3, padding: 4 }}>
               <Bar color="#ffffff" height={3} width={72} />

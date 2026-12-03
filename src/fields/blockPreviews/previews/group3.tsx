@@ -226,7 +226,11 @@ export const ConsultationShowcasePreview: React.FC<PreviewProps> = ({ content })
   return (
     <Frame background={skyGradient} padding={0}>
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
-        {/* form side */}
+        {/* image carousel — left side, 7/12 cols in real UI */}
+        <div style={{ flex: 1.4, minWidth: 0 }}>
+          <ItemImage src={images[0]?.imageUrl} label="1200×800" fit="cover" radius={0} />
+        </div>
+        {/* form side — right, 5/12 cols in real UI */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4, padding: 10, minWidth: 0 }}>
           <Eyebrow color={C.blue} />
           <TextLine color={C.navy} size={9} text={content?.heading} weight={700} width={82} />
@@ -235,14 +239,6 @@ export const ConsultationShowcasePreview: React.FC<PreviewProps> = ({ content })
             <div key={i} style={{ height: 8, borderRadius: 2, background: C.white, border: `1px solid ${C.border}` }} />
           ))}
           <div style={{ height: 8, width: '50%', borderRadius: 2, background: C.navy, flexShrink: 0 }} />
-        </div>
-        {/* image stack */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-          {images.map((img, i) => (
-            <div key={i} style={{ flex: 1, minHeight: 0 }}>
-              <ItemImage src={img?.imageUrl} fit="cover" radius={0} />
-            </div>
-          ))}
         </div>
       </div>
     </Frame>
@@ -287,9 +283,9 @@ export const TeamGridPreview: React.FC<PreviewProps> = ({ content }) => {
       <TextLine color={C.navy} size={10} text={content?.heading} weight={700} width={54} />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4, flex: 1, minHeight: 0 }}>
         {members.map((member, i) => (
-          <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, minWidth: 0 }}>
-            <div style={{ width: 24, height: 24, borderRadius: '50%', overflow: 'hidden', flexShrink: 0 }}>
-              <ItemImage src={member?.imageUrl} fit="cover" />
+          <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+            <div style={{ aspectRatio: '4/5', overflow: 'hidden', borderRadius: 3, flexShrink: 0 }}>
+              <ItemImage src={member?.imageUrl} label="600×750" fit="cover" />
             </div>
             <TextLine color={C.navy} size={5} text={member?.title} weight={700} width={82} />
             <Bar color={C.muted} height={2} width={68} />
@@ -306,7 +302,7 @@ export const TeamMemberProfilePreview: React.FC<PreviewProps> = ({ content }) =>
   <Frame background={skyGradient}>
     <div style={{ display: 'flex', gap: 8, flex: 1, minHeight: 0, alignItems: 'flex-start' }}>
       {/* profile photo */}
-      <div style={{ width: '36%', borderRadius: 4, overflow: 'hidden', flexShrink: 0, aspectRatio: '3/4' }}>
+      <div style={{ width: '36%', borderRadius: 4, overflow: 'hidden', flexShrink: 0, aspectRatio: '4/5' }}>
         <ItemImage src={content?.imageUrl} fit="cover" />
       </div>
       {/* details */}
@@ -335,8 +331,8 @@ export const FocusAreasGridPreview: React.FC<PreviewProps> = ({ content }) => {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 4, flex: 1, minHeight: 0 }}>
         {items.map((item, i) => (
           <div key={i} style={{ borderRadius: 4, overflow: 'hidden', border: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-            <div style={{ height: '55%', flexShrink: 0 }}>
-              <ItemImage src={item?.imageUrl} fit="cover" radius={0} />
+            <div style={{ aspectRatio: '16/9', flexShrink: 0 }}>
+              <ItemImage src={item?.imageUrl} label="800×450" fit="cover" radius={0} />
             </div>
             <div style={{ flex: 1, padding: 4, display: 'flex', flexDirection: 'column', gap: 2 }}>
               <TextLine color={C.navy} size={6} text={item?.title} weight={700} width={80} />
@@ -360,8 +356,8 @@ export const HospitalityExperienceGridPreview: React.FC<PreviewProps> = ({ conte
       <div style={{ display: 'flex', gap: 4, flex: 1, minHeight: 0 }}>
         {items.map((item, i) => (
           <div key={i} style={{ flex: 1, borderRadius: 4, overflow: 'hidden', border: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-            <div style={{ flex: 1.4, minHeight: 0 }}>
-              <ItemImage src={item?.imageUrl} fit="cover" radius={0} />
+            <div style={{ aspectRatio: '1.75/1', flexShrink: 0 }}>
+              <ItemImage src={item?.imageUrl} label="700×400" fit="cover" radius={0} />
             </div>
             <div style={{ padding: 4, display: 'flex', flexDirection: 'column', gap: 2 }}>
               <TextLine color={C.navy} size={6} text={item?.title} weight={700} width={80} />
