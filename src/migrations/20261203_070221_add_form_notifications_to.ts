@@ -13,15 +13,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "users" ADD COLUMN "permissions_edit_header_footer" boolean;
   ALTER TABLE "users" ADD COLUMN "permissions_manage_users" boolean;
   ALTER TABLE "users" ADD COLUMN "permissions_edit_settings" boolean;
-  ALTER TABLE "forms" ADD COLUMN "notifications_to" varchar;
-  ALTER TABLE "_pages_v" DROP COLUMN "autosave";
-  ALTER TABLE "site_settings" DROP COLUMN "notifications_to";`)
+  ALTER TABLE "_pages_v" DROP COLUMN "autosave";`)
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
    ALTER TABLE "_pages_v" ADD COLUMN "autosave" boolean;
-  ALTER TABLE "site_settings" ADD COLUMN "notifications_to" varchar DEFAULT 'connect@enrichers.com.pk';
   CREATE INDEX "_pages_v_autosave_idx" ON "_pages_v" USING btree ("autosave");
   ALTER TABLE "users" DROP COLUMN "permissions_create_pages";
   ALTER TABLE "users" DROP COLUMN "permissions_edit_pages";
@@ -32,6 +29,5 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   ALTER TABLE "users" DROP COLUMN "permissions_manage_forms";
   ALTER TABLE "users" DROP COLUMN "permissions_edit_header_footer";
   ALTER TABLE "users" DROP COLUMN "permissions_manage_users";
-  ALTER TABLE "users" DROP COLUMN "permissions_edit_settings";
-  ALTER TABLE "forms" DROP COLUMN "notifications_to";`)
+  ALTER TABLE "users" DROP COLUMN "permissions_edit_settings";`)
 }

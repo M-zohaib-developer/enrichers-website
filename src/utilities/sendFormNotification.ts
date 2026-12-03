@@ -115,14 +115,14 @@ function applyPlaceholders(html: string, rows: Array<{ field: string; value: unk
  * Sends email on form submission using admin-entered SMTP credentials
  * (Settings → Email (SMTP) tab — never from .env).
  *
- * Two emails per submission:
- *   1. Internal notification → the address in `notificationsTo`
+ * Two sources of outbound mail per submission:
+ *   1. Every entry in the form's "Emails" array (Forms → <form> → Emails) —
+ *      Email To / From / CC / BCC / Reply-To / Subject / Message, with
+ *      {{field_name}} and {{*:table}} placeholders filled in automatically.
+ *      This is the primary notification channel; configure recipients here.
  *   2. Confirmation → the submitter (first email field in the submission),
- *      using the form's `confirmationMessage` as the body.
- *
- * Plus any custom emails defined in the form's own "Emails" array
- * (Forms → <form> → Emails in admin) are honoured — Email To / From /
- * Subject / Message with {{field_name}} and {{*:table}} placeholders.
+ *      using the form's `confirmationMessage` as the body. Only fires when
+ *      the form has no custom Emails entries.
  *
  * Silently skips every send when SMTP is disabled or host is blank.
  */
@@ -152,17 +152,26 @@ export async function sendFormNotification({
 
     const port = Number(settings.smtpPort ?? 587)
     const fromName = settings.fromName || 'Enrichers Investment Group'
-    // Gmail only signs (DKIM) outbound mail when the From address matches the
-    // authenticated SMTP user — a mismatch here strips DKIM and almost
-    // guarantees the message lands in Spam. When the admin set a different
-    // fromAddress, we keep it as replyTo but send as the SMTP user.
+    // authUser is used only for SMTP authentication (login), never shown to recipients.
     const authUser = settings.smtpUser || settings.fromAddress || 'noreply@enrichers.com.pk'
-    const fromAddress = authUser
-    const fromHeader = `"${fromName}" <${fromAddress}>`
-    const replyToDefault =
-      settings.fromAddress && settings.fromAddress !== authUser ? settings.fromAddress : undefined
+    // fromAddress is what recipients see in their inbox. Using the SMTP auth user
+    // (e.g. a university email) as the visible From causes spam — the display name
+    // "Enrichers Investment Group" paired with a @uog.edu.pk address is a mismatch
+    // that Gmail flags strongly. Use the admin-entered fromAddress instead, which
+    // should be an @enrichers.com.pk address. Fall back to authUser only if unset.
+    const fromAddress = settings.fromAddress || authUser
+    // Use plain address with no display name when from and SMTP user share the
+    // same domain — a business display name on a university/personal address
+    // (e.g. "Enrichers Investment Group" <21014156-109@uog.edu.pk>) is a strong
+    // spam signal because the name and domain don't match. The reference project
+    // sends with no display name and lands in inbox consistently.
+    const fromDomain = fromAddress.split('@')[1] ?? ''
+    const enrichersDomain = 'enrichers.com.pk'
+    const fromHeader = fromDomain === enrichersDomain
+      ? `"${fromName}" <${fromAddress}>`
+      : fromAddress
     // One standard header that noticeably improves Gmail deliverability.
-    const listUnsubscribeHeader = { 'List-Unsubscribe': `<mailto:${authUser}?subject=unsubscribe>` }
+    const listUnsubscribeHeader = { 'List-Unsubscribe': `<mailto:${fromAddress}?subject=unsubscribe>` }
 
     const transport = nodemailer.createTransport({
       host: settings.smtpHost,
@@ -186,40 +195,12 @@ export async function sendFormNotification({
       }
     }
 
-    // Per-form "Send enquiries to" takes priority; falls back to the global
-    // setting (kept as a migration-safe fallback) then the From address.
-    const notifyTo = (form as any)?.notificationsTo || settings.notificationsTo || settings.fromAddress
-
     const sends: Promise<unknown>[] = []
-    // If the form has admin-configured Emails, use ONLY those (same model as
-    // the reference project). The automatic admin/confirmation pair below
-    // becomes a fallback for forms that have nothing configured.
     const hasCustomEmails = Array.isArray(form?.emails) && form!.emails!.length > 0
 
-    // ── (1) Internal notification to admin ───────────────────────────────
-    if (!hasCustomEmails && notifyTo) {
-      const tableRows = rows
-        .filter((r) => r.field !== 'formSubmissionID')
-        .map((r) => `<tr><td>${prettify(r.field)}</td><td>${Array.isArray(r.value) ? r.value.join(', ') : String(r.value ?? '')}</td></tr>`)
-        .join('')
-      const notificationHtml = wrapEmail({
-        html: `<p>A new enquiry has come in from the Enrichers website${form?.title ? ` via the <strong>${form.title}</strong> form` : ''}.</p><table>${tableRows}</table><p>Reply directly to this email to reach them.</p>`,
-        title: 'New website enquiry',
-      })
-      sends.push(
-        transport.sendMail({
-          from: fromHeader,
-          to: notifyTo,
-          replyTo: submitterEmail || replyToDefault,
-          subject: form?.title ? `New enquiry — ${form.title}` : 'New website enquiry',
-          html: notificationHtml,
-          text: htmlToText(notificationHtml),
-          headers: listUnsubscribeHeader,
-        }),
-      )
-    }
-
-    // ── (2) Confirmation to the submitter ─────────────────────────────────
+    // ── (1) Confirmation to the submitter ────────────────────────────────
+    // Only fires when the form has no custom Emails entries — when entries
+    // exist they own the full flow (notification + any confirmation they define).
     if (!hasCustomEmails && submitterEmail) {
       const confirmationBody = form?.confirmationMessage
         ? richToHtml(form.confirmationMessage)
@@ -240,7 +221,7 @@ export async function sendFormNotification({
         transport.sendMail({
           from: fromHeader,
           to: submitterEmail,
-          replyTo: notifyTo || replyToDefault,
+          replyTo: undefined,
           subject: `Thank you — ${fromName}`,
           html: confirmationHtml,
           text: htmlToText(confirmationHtml),
@@ -277,7 +258,7 @@ export async function sendFormNotification({
           to,
           cc: sub(e.cc) || undefined,
           bcc: sub(e.bcc) || undefined,
-          replyTo: sub(e.replyTo) || submitterEmail || fallbackReply || replyToDefault,
+          replyTo: sub(e.replyTo) || submitterEmail || fallbackReply || undefined,
           subject,
           html: wrappedHtml,
           text: htmlToText(wrappedHtml),
@@ -291,7 +272,7 @@ export async function sendFormNotification({
     const failed = results.length - sent
     payload.logger.info(
       `Form enquiry: ${sent} email(s) sent${failed ? `, ${failed} failed` : ''}` +
-        (notifyTo ? ` · notify=${notifyTo}` : '') +
+        (hasCustomEmails ? ` · custom=${form!.emails!.length}` : '') +
         (submitterEmail ? ` · confirm=${submitterEmail}` : ''),
     )
   } catch (error) {
