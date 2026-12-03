@@ -1969,10 +1969,6 @@ export interface Form {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Email address(es) that receive every submission from this form. Separate multiple addresses with a comma. Leave blank to use the global address in Settings → Email (SMTP).
-   */
-  notificationsTo?: string | null;
   submitButtonColor?: ('primary' | 'dark' | 'outline' | 'ghost') | null;
   /**
    * Optional icon name, for example arrow-right.
@@ -3841,7 +3837,6 @@ export interface FormsSelect<T extends boolean = true> {
         message?: T;
         id?: T;
       };
-  notificationsTo?: T;
   submitButtonColor?: T;
   submitButtonIcon?: T;
   step1Heading?: T;
