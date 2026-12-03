@@ -1,6 +1,27 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'payload'
 import { revalidatePath, revalidateTag } from 'next/cache'
 
+// After busting the cache, pre-warm it so the first real visitor gets a
+// cached response rather than triggering an on-demand re-render themselves.
+
+// Per-path debounce: track the last warm time so rapid successive publishes
+// (e.g. editor saves 5 times in 3 s) don't fire 5 redundant concurrent fetches.
+const lastWarm = new Map<string, number>()
+const WARM_DEBOUNCE_MS = 2000
+
+const warmCache = (path: string) => {
+  const now = Date.now()
+  const last = lastWarm.get(path) ?? 0
+  if (now - last < WARM_DEBOUNCE_MS) return
+  lastWarm.set(path, now)
+
+  const base = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
+  fetch(`${base}${path}`, { cache: 'no-store' }).catch((err) => {
+    // Non-critical but log so PM2 captures misconfigured SERVER_URL or transient errors.
+    console.error(`[warmCache] failed to warm ${path}:`, err instanceof Error ? err.message : err)
+  })
+}
+
 /**
  * Busts the cache for a page after it is edited.
  *
@@ -26,7 +47,10 @@ const pathFor = (slug?: string | null) => (slug === 'home' ? '/' : slug ? `/${sl
  */
 const revalidateSlug = (slug?: string | null) => {
   const path = pathFor(slug)
-  if (path) revalidatePath(path)
+  if (path) {
+    revalidatePath(path)
+    warmCache(path)
+  }
   if (slug) revalidateTag(`pages_${slug}`, 'max')
 }
 
