@@ -8,6 +8,23 @@ const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
   images: {
+    // Allow absolute URLs returned by Payload when serverURL is set.
+    // Payload prefixes media `url` fields with serverURL when populating
+    // relations at depth ≥ 1. Without these entries next/image throws for
+    // any absolute media URL — even a self-referential one on the same host.
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'enrichers.com.pk',
+        pathname: '/api/media/file/**',
+      },
+      {
+        // Local dev: NEXT_PUBLIC_SERVER_URL defaults to http://localhost:3000
+        protocol: 'http',
+        hostname: 'localhost',
+        pathname: '/api/media/file/**',
+      },
+    ],
     // localPatterns is an allowlist: once it exists, any local path missing
     // from it is a hard 500 from next/image, not a silent fallback.
     localPatterns: [
