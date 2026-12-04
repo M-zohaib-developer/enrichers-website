@@ -1,6 +1,6 @@
 import React from 'react'
 import type { Metadata } from 'next'
-import { Albert_Sans, Source_Sans_3 } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 import { Header } from '@/Header/Component'
 import { Footer } from '@/Footer/Component'
@@ -16,19 +16,16 @@ import {
   GoogleAnalytics,
 } from '@/components/Analytics'
 
-// Weights match the reference build exactly: it ships Albert Sans 300/400/600/700
-// and Source Sans 3 400/600/700. Dropping 700 here would make `font-bold` render
-// as a synthesised faux-bold instead of the real cut.
-const albertSans = Albert_Sans({
-  subsets: ['latin'],
-  weight: ['300', '400', '600', '700'],
+// Self-hosted fonts — avoids next/font/google network calls during production build
+// on servers without Google Fonts access. Files downloaded to public/fonts/.
+const albertSans = localFont({
+  src: '../../../public/fonts/albert-sans-latin.woff2',
   variable: '--font-albert-sans',
   display: 'swap',
 })
 
-const sourceSans3 = Source_Sans_3({
-  subsets: ['latin'],
-  weight: ['400', '600', '700'],
+const sourceSans3 = localFont({
+  src: '../../../public/fonts/source-sans-3-latin.woff2',
   variable: '--font-source-sans-3',
   display: 'swap',
 })
