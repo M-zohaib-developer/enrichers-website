@@ -1,11 +1,7 @@
 import { Eyebrow, imageSrc, imageAlt, type BlockData, type MediaValue } from './shared'
 import { VideoGalleryClient, type GalleryVideo, type GalleryPlaylist } from './VideoGalleryClient'
-import {
-  extractPlaylistId,
-  extractVideoId,
-  getYouTubeData,
-  type YouTubeData,
-} from '@/utilities/youtube'
+import { buildManualVideos, buildManualPlaylists, buildCategoryPlaylists } from '@/utilities/youtubeClient'
+import { getYouTubeData, type YouTubeData } from '@/utilities/youtube'
 import Image from 'next/image'
 
 const CATEGORY_ORDER = ['PSX', 'PMEX', 'Market Updates', 'Educational Videos', 'Company Updates']
@@ -26,46 +22,6 @@ type LegacyPlaylist = {
   title?: string
   playlistId?: string
   videos?: Array<{ title?: string; videoUrl?: string; duration?: string; thumbnail?: MediaValue }>
-}
-
-function buildManualVideos(items: ManualVideo[]): GalleryVideo[] {
-  const out: GalleryVideo[] = []
-  const seen = new Set<string>()
-  for (const v of items) {
-    const id = extractVideoId(v.youtubeUrl)
-    if (!id || seen.has(id)) continue
-    seen.add(id)
-    const uploaded = imageSrc(v.customThumbnail as MediaValue)
-    out.push({
-      id,
-      title: v.customTitle || `Video ${id}`,
-      url: `https://www.youtube.com/watch?v=${id}`,
-      thumbnail: uploaded || `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
-      thumbnailAlt: imageAlt(v.customThumbnail as MediaValue, v.customTitle || 'Video'),
-      duration: undefined,
-      categories: (v.categories || []).filter(Boolean),
-      publishedAt: '',
-    })
-  }
-  return out
-}
-
-function buildManualPlaylists(items: ManualPlaylist[]): GalleryPlaylist[] {
-  const out: GalleryPlaylist[] = []
-  const seen = new Set<string>()
-  for (const p of items) {
-    const id = extractPlaylistId(p.playlistUrl)
-    if (!id || seen.has(id)) continue
-    seen.add(id)
-    out.push({
-      id,
-      title: p.title || 'Playlist',
-      itemCount: 0,
-      thumbnail: '',
-      videoIds: [],
-    })
-  }
-  return out
 }
 
 function buildFromApi(api: YouTubeData): { videos: GalleryVideo[]; playlists: GalleryPlaylist[] } {
@@ -140,6 +96,12 @@ export async function VideoGallery({ data }: { data: BlockData }) {
   if (manualPls.length) {
     const seen = new Set(playlists.map((p) => p.id))
     for (const mp of manualPls) if (!seen.has(mp.id)) playlists.unshift(mp)
+  }
+
+  // For manual mode with no explicit playlists, derive one playlist per category
+  // from the loaded videos so the Playlists tab is always populated.
+  if (sourceMode === 'manual' && playlists.length === 0 && videos.length > 0) {
+    playlists = buildCategoryPlaylists(videos, CATEGORY_ORDER)
   }
 
   const logo = imageSrc(data.channelLogo as MediaValue, '/brand/enrichers-logo-enhanced.webp')

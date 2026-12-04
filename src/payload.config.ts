@@ -3,11 +3,41 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
+import { seoPlugin } from '@payloadcms/plugin-seo'
+import type { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
 import { sendFormNotification } from './utilities/sendFormNotification'
+import { dbSmtpAdapter } from './utilities/payloadEmailAdapter'
+import {
+  buildPageTitle,
+  SITE_TITLE_FALLBACK,
+  TITLE_SEPARATOR_FALLBACK,
+} from './utilities/siteTitle'
 import { can, hiddenWithout } from './access/permissions'
+
+import type { Page } from './payload-types'
+
+const NEXT_PUBLIC_SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+
+const generateTitle: GenerateTitle<Page> = async ({ doc, req }) => {
+  let siteTitle = SITE_TITLE_FALLBACK
+  let separator = TITLE_SEPARATOR_FALLBACK
+  try {
+    const s = await req.payload.findGlobal({ slug: 'site-settings', depth: 0 })
+    siteTitle = (s as any)?.siteTitle?.trim() || siteTitle
+    separator = (s as any)?.titleSeparator?.trim() || separator
+  } catch {
+    // keep the fallbacks
+  }
+  return buildPageTitle(doc?.title, { siteTitle, separator })
+}
+
+const generateURL: GenerateURL<Page> = ({ doc }) => {
+  if (doc?.slug === 'home') return `${NEXT_PUBLIC_SERVER_URL}/`
+  return doc?.slug ? `${NEXT_PUBLIC_SERVER_URL}/${doc.slug}` : NEXT_PUBLIC_SERVER_URL
+}
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -106,8 +136,14 @@ export default buildConfig({
       '!pages_blocks_research_library_articles',
     ],
   }),
+  email: dbSmtpAdapter,
   sharp,
   plugins: [
+    seoPlugin({
+      uploadsCollection: 'media',
+      generateTitle,
+      generateURL,
+    }),
     formBuilderPlugin({
       // SMTP credentials live in the admin (Settings → Email), not in .env — so
       // the real notification is sent at submission time by this hook, which

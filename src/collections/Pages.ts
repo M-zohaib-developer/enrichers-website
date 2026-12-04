@@ -1,4 +1,11 @@
 import type { CollectionConfig } from 'payload'
+import {
+  MetaTitleField,
+  MetaImageField,
+  MetaDescriptionField,
+  OverviewField,
+  PreviewField,
+} from '@payloadcms/plugin-seo/fields'
 
 import { HomeBlocks } from '@/blocks/home'
 import { revalidatePage, revalidatePageAfterDelete } from './hooks/revalidatePage'
@@ -35,21 +42,9 @@ export const Pages: CollectionConfig = {
       generatePreviewPath({ collection: 'pages', slug: data?.slug as string }),
   },
   fields: [
-    { name: 'title', type: 'text', required: true },
-    { name: 'slug', type: 'text', required: true, unique: true },
-    {
-      name: 'layout',
-      type: 'blocks',
-      required: true,
-      blocks: HomeBlocks,
-      admin: {
-        initCollapsed: true,
-        components: {
-          Field: '@/fields/LayoutBlocksField#LayoutBlocksField',
-        },
-      },
-    },
     // ─── Review workflow (sidebar) ─────────────────────────────────────────
+    // These must remain OUTSIDE the tabs block — position: 'sidebar' only
+    // works at the top level of the fields array, not inside a tab.
     {
       name: 'reviewStatus',
       type: 'select',
@@ -108,6 +103,62 @@ export const Pages: CollectionConfig = {
       name: 'reviewedAt',
       type: 'date',
       admin: { position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+    },
+    {
+      name: 'seoHealth',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: {
+          Field: '@/admin/components/SeoAnalyzer#SeoAnalyzer',
+        },
+      },
+    },
+    // ─── Tabbed main area ──────────────────────────────────────────────────
+    // Unnamed tabs = purely visual. All fields land at the top level of the
+    // document (doc.title, doc.meta.title, etc.) — no extra DB tables.
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Content',
+          fields: [
+            { name: 'title', type: 'text', required: true },
+            { name: 'slug', type: 'text', required: true, unique: true },
+            {
+              name: 'layout',
+              type: 'blocks',
+              required: true,
+              blocks: HomeBlocks,
+              admin: {
+                initCollapsed: true,
+                components: {
+                  Field: '@/fields/LayoutBlocksField#LayoutBlocksField',
+                },
+              },
+            },
+          ],
+        },
+        {
+          name: 'meta',
+          label: 'SEO',
+          fields: [
+            OverviewField({
+              titlePath: 'meta.title',
+              descriptionPath: 'meta.description',
+              imagePath: 'meta.image',
+            }),
+            MetaTitleField({ hasGenerateFn: true }),
+            MetaImageField({ relationTo: 'media' }),
+            MetaDescriptionField({}),
+            PreviewField({
+              hasGenerateFn: true,
+              titlePath: 'meta.title',
+              descriptionPath: 'meta.description',
+            }),
+          ],
+        },
+      ],
     },
   ],
   versions: {

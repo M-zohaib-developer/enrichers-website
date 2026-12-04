@@ -152,6 +152,87 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
+          label: 'Site Identity',
+          description:
+            'Controls the browser-tab title and social-share defaults across the whole site. These replace the hardcoded constants — an editor can update them without a code change.',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'siteTitle',
+                  type: 'text',
+                  label: 'Site title',
+                  defaultValue: 'Enrichers Investment Group (EIG)',
+                  admin: {
+                    width: '70%',
+                    description:
+                      'Shown on its own in the browser tab for the home page. Appended to every other page title separated by the character below.',
+                  },
+                },
+                {
+                  name: 'titleSeparator',
+                  type: 'text',
+                  label: 'Title separator',
+                  defaultValue: '-',
+                  admin: {
+                    width: '30%',
+                    description: 'Sits between the page name and the site title, e.g. "About - Site".',
+                  },
+                },
+              ],
+            },
+            {
+              name: 'siteName',
+              type: 'text',
+              label: 'Site name (og:site_name)',
+              defaultValue: 'Enrichers',
+              admin: {
+                description:
+                  'Short brand name shown when a link is shared on social. Usually just "Enrichers" rather than the full legal name.',
+              },
+            },
+            {
+              name: 'alternateName',
+              type: 'text',
+              label: 'Short name / abbreviation',
+              admin: {
+                description:
+                  'The abbreviation people also search for, e.g. "EIG". Published as Organization.alternateName in structured data so Google can tie both forms to the same company.',
+              },
+            },
+            {
+              name: 'siteDescription',
+              type: 'textarea',
+              label: 'Default meta description',
+              admin: {
+                description:
+                  'Fallback preview text for pages that have no SEO description of their own. Used as the site-wide og:description default.',
+              },
+            },
+            {
+              name: 'favicon',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Favicon',
+              admin: {
+                description:
+                  'The icon in the browser tab. A square PNG or ICO of at least 192×192 works best. Leave empty to fall back to /public/favicon.ico.',
+              },
+            },
+            {
+              name: 'organizationLogo',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Organization logo (search results)',
+              admin: {
+                description:
+                  'The logo Google may show in the knowledge panel. Google requires at least 112×112 — a square 512×512 PNG is ideal. Leave empty to fall back to the favicon.',
+              },
+            },
+          ],
+        },
+        {
           label: 'YouTube',
           description:
             'YouTube Data API v3 credentials for the Video Gallery block. The API key is only readable by logged-in admins — it is never exposed on the public API or in frontend JavaScript.',

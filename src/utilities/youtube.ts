@@ -4,6 +4,7 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
 import config from '@/payload.config'
+export { extractVideoId, extractPlaylistId } from './youtubeClient'
 
 export type YouTubeVideo = {
   id: string
@@ -73,38 +74,6 @@ export function formatDuration(iso?: string): string | undefined {
   return h > 0 ? `${h}:${pad(mi)}:${pad(s)}` : `${mi}:${pad(s)}`
 }
 
-/** Extract a video ID from any common YouTube URL shape. */
-export function extractVideoId(url?: string | null): string | null {
-  if (!url) return null
-  const trimmed = url.trim()
-  if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) return trimmed
-  try {
-    const u = new URL(trimmed)
-    if (u.hostname.includes('youtu.be')) return u.pathname.slice(1).split('/')[0] || null
-    if (u.hostname.includes('youtube')) {
-      if (u.pathname.startsWith('/embed/')) return u.pathname.split('/')[2] || null
-      if (u.pathname.startsWith('/shorts/')) return u.pathname.split('/')[2] || null
-      if (u.pathname.startsWith('/watch')) return u.searchParams.get('v')
-      if (u.pathname.startsWith('/v/')) return u.pathname.split('/')[2] || null
-    }
-  } catch {
-    /* not a URL */
-  }
-  return null
-}
-
-/** Extract a playlist ID from any playlist URL shape. */
-export function extractPlaylistId(url?: string | null): string | null {
-  if (!url) return null
-  const trimmed = url.trim()
-  if (/^[A-Za-z0-9_-]{13,}$/.test(trimmed)) return trimmed
-  try {
-    const u = new URL(trimmed)
-    return u.searchParams.get('list')
-  } catch {
-    return null
-  }
-}
 
 async function ytFetch<T = any>(path: string, params: Record<string, string>, apiKey: string): Promise<T> {
   const qs = new URLSearchParams({ ...params, key: apiKey }).toString()

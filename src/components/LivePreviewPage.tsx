@@ -4,6 +4,10 @@ import { useLivePreview } from '@payloadcms/live-preview-react'
 
 import { clientBlockComponents, MissingBlockPreview } from '@/blocks/clientBlocks'
 import type { BlockData } from '@/blocks/shared'
+import { VideoGalleryClient } from '@/blocks/VideoGalleryClient'
+import { buildManualVideos, buildManualPlaylists, buildCategoryPlaylists } from '@/utilities/youtubeClient'
+
+const CATEGORY_ORDER = ['PSX', 'PMEX', 'Market Updates', 'Educational Videos', 'Company Updates']
 
 type PageDoc = { layout?: BlockData[] | null } & Record<string, unknown>
 
@@ -39,6 +43,25 @@ export function LivePreviewPage({ initialPage }: { initialPage: PageDoc }) {
     <>
       {blocks.map((block, index) => {
         if (block.blockType === 'videoGallery') {
+          const sourceMode = (block.sourceMode as string) || 'api'
+          if (sourceMode === 'manual') {
+            const videos = buildManualVideos((block.manualVideos ?? []) as any[])
+            let playlists = buildManualPlaylists((block.manualPlaylists ?? []) as any[])
+            if (playlists.length === 0 && videos.length > 0) {
+              playlists = buildCategoryPlaylists(videos, CATEGORY_ORDER)
+            }
+            return (
+              <section key={`videoGallery-${index}`} className="theme-surface py-(--section-y)">
+                <div className="container-x">
+                  <VideoGalleryClient
+                    videos={videos}
+                    playlists={playlists}
+                    categoryOrder={CATEGORY_ORDER}
+                  />
+                </div>
+              </section>
+            )
+          }
           return (
             <section
               key={`videoGallery-${index}`}
@@ -48,8 +71,8 @@ export function LivePreviewPage({ initialPage }: { initialPage: PageDoc }) {
                 Video Gallery
               </p>
               <p className="mt-2 text-body-sm">
-                Videos are fetched from YouTube on the real page — save or publish, then open the
-                page to see them.
+                Videos are fetched from the YouTube API on the real page — save and open the
+                published page to see them.
               </p>
             </section>
           )

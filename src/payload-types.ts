@@ -139,6 +139,18 @@ export interface UserAuthOperations {
  */
 export interface Page {
   id: number;
+  /**
+   * Draft = editor is still writing. Pending = waiting on admin. Changes Requested = admin returned it. Approved = admin published it.
+   */
+  reviewStatus?: ('draft' | 'pending' | 'changes_requested' | 'approved') | null;
+  /**
+   * Admin fills this in when requesting changes. Shown to the editor on reopen.
+   */
+  reviewNote?: string | null;
+  submittedBy?: (number | null) | User;
+  submittedAt?: string | null;
+  reviewedBy?: (number | null) | User;
+  reviewedAt?: string | null;
   title: string;
   slug: string;
   layout: (
@@ -1685,21 +1697,85 @@ export interface Page {
         blockType: 'videoGallery';
       }
   )[];
-  /**
-   * Draft = editor is still writing. Pending = waiting on admin. Changes Requested = admin returned it. Approved = admin published it.
-   */
-  reviewStatus?: ('draft' | 'pending' | 'changes_requested' | 'approved') | null;
-  /**
-   * Admin fills this in when requesting changes. Shown to the editor on reopen.
-   */
-  reviewNote?: string | null;
-  submittedBy?: (number | null) | User;
-  submittedAt?: string | null;
-  reviewedBy?: (number | null) | User;
-  reviewedAt?: string | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  /**
+   * Tick exactly what this user is allowed to do. A user with none of these can log in but cannot change anything.
+   */
+  permissions?: {
+    /**
+     * Can add new pages (as drafts).
+     */
+    createPages?: boolean | null;
+    /**
+     * Can edit pages that are in Draft or Changes Requested. Pages that are Pending or Approved stay locked unless the user also has "Approve & publish".
+     */
+    editPages?: boolean | null;
+    /**
+     * Can send a draft to the approval queue.
+     */
+    submitForApproval?: boolean | null;
+    /**
+     * Can approve, publish, unpublish, reject and request changes. Edits by this user go live immediately. Also receives "submitted for approval" emails.
+     */
+    approvePublish?: boolean | null;
+    deletePages?: boolean | null;
+    /**
+     * Can upload, edit and delete images and documents. Shows the Media tab.
+     */
+    manageMedia?: boolean | null;
+    /**
+     * Can build forms and read form submissions. Shows the Forms tabs.
+     */
+    manageForms?: boolean | null;
+    /**
+     * Can edit the site header and footer. Shows those tabs.
+     */
+    editHeaderFooter?: boolean | null;
+    /**
+     * Can create, edit, delete users and set these permissions. Shows the Users tab.
+     */
+    manageUsers?: boolean | null;
+    /**
+     * Can change Settings (WhatsApp button, SMTP, YouTube).
+     */
+    editSettings?: boolean | null;
+  };
+  role: 'admin' | 'editor';
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * Images used in blocks, and PDF documents such as licences and disclosures.
@@ -1987,74 +2063,6 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  /**
-   * Tick exactly what this user is allowed to do. A user with none of these can log in but cannot change anything.
-   */
-  permissions?: {
-    /**
-     * Can add new pages (as drafts).
-     */
-    createPages?: boolean | null;
-    /**
-     * Can edit pages that are in Draft or Changes Requested. Pages that are Pending or Approved stay locked unless the user also has "Approve & publish".
-     */
-    editPages?: boolean | null;
-    /**
-     * Can send a draft to the approval queue.
-     */
-    submitForApproval?: boolean | null;
-    /**
-     * Can approve, publish, unpublish, reject and request changes. Edits by this user go live immediately. Also receives "submitted for approval" emails.
-     */
-    approvePublish?: boolean | null;
-    deletePages?: boolean | null;
-    /**
-     * Can upload, edit and delete images and documents. Shows the Media tab.
-     */
-    manageMedia?: boolean | null;
-    /**
-     * Can build forms and read form submissions. Shows the Forms tabs.
-     */
-    manageForms?: boolean | null;
-    /**
-     * Can edit the site header and footer. Shows those tabs.
-     */
-    editHeaderFooter?: boolean | null;
-    /**
-     * Can create, edit, delete users and set these permissions. Shows the Users tab.
-     */
-    manageUsers?: boolean | null;
-    /**
-     * Can change Settings (WhatsApp button, SMTP, YouTube).
-     */
-    editSettings?: boolean | null;
-  };
-  role: 'admin' | 'editor';
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "blog-articles".
  */
 export interface BlogArticle {
@@ -2174,6 +2182,12 @@ export interface PayloadMigration {
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
+  reviewStatus?: T;
+  reviewNote?: T;
+  submittedBy?: T;
+  submittedAt?: T;
+  reviewedBy?: T;
+  reviewedAt?: T;
   title?: T;
   slug?: T;
   layout?:
@@ -3560,12 +3574,13 @@ export interface PagesSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
-  reviewStatus?: T;
-  reviewNote?: T;
-  submittedBy?: T;
-  submittedAt?: T;
-  reviewedBy?: T;
-  reviewedAt?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -4217,6 +4232,34 @@ export interface SiteSetting {
    */
   smtpPass?: string | null;
   /**
+   * Shown on its own in the browser tab for the home page. Appended to every other page title separated by the character below.
+   */
+  siteTitle?: string | null;
+  /**
+   * Sits between the page name and the site title, e.g. "About - Site".
+   */
+  titleSeparator?: string | null;
+  /**
+   * Short brand name shown when a link is shared on social. Usually just "Enrichers" rather than the full legal name.
+   */
+  siteName?: string | null;
+  /**
+   * The abbreviation people also search for, e.g. "EIG". Published as Organization.alternateName in structured data so Google can tie both forms to the same company.
+   */
+  alternateName?: string | null;
+  /**
+   * Fallback preview text for pages that have no SEO description of their own. Used as the site-wide og:description default.
+   */
+  siteDescription?: string | null;
+  /**
+   * The icon in the browser tab. A square PNG or ICO of at least 192×192 works best. Leave empty to fall back to /public/favicon.ico.
+   */
+  favicon?: (number | null) | Media;
+  /**
+   * The logo Google may show in the knowledge panel. Google requires at least 112×112 — a square 512×512 PNG is ideal. Leave empty to fall back to the favicon.
+   */
+  organizationLogo?: (number | null) | Media;
+  /**
    * Turn on once the API key below is filled in. Video Gallery blocks set to "Using YouTube API" will then auto-fetch all channel videos.
    */
   youtubeEnabled?: boolean | null;
@@ -4493,6 +4536,13 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   smtpSecure?: T;
   smtpUser?: T;
   smtpPass?: T;
+  siteTitle?: T;
+  titleSeparator?: T;
+  siteName?: T;
+  alternateName?: T;
+  siteDescription?: T;
+  favicon?: T;
+  organizationLogo?: T;
   youtubeEnabled?: T;
   youtubeChannelId?: T;
   youtubeCacheMinutes?: T;

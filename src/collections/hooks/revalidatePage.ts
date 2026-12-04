@@ -45,13 +45,14 @@ const pathFor = (slug?: string | null) => (slug === 'home' ? '/' : slug ? `/${sl
  * so the live page would keep showing the old content. The home route does not
  * use the cached fetch, so only its path is revalidated (tag is harmless/no-op).
  */
-const revalidateSlug = (slug?: string | null) => {
+const revalidateSlug = (slug?: string | null, bustSitemap = false) => {
   const path = pathFor(slug)
   if (path) {
     revalidatePath(path)
     warmCache(path)
   }
   if (slug) revalidateTag(`pages_${slug}`, 'max')
+  if (bustSitemap) revalidateTag('pages-sitemap', 'max')
 }
 
 export const revalidatePage: CollectionAfterChangeHook = ({
@@ -88,18 +89,21 @@ export const revalidatePage: CollectionAfterChangeHook = ({
     // Publish, approve (guard flips _status to published), or an admin edit to
     // a live page — the public content changed, bust it.
     payload.logger.info(`Revalidating page ${pathFor(doc?.slug) ?? '(no slug)'}`)
-    revalidateSlug(doc?.slug)
+    // Bust sitemap on first publish (draft→published) so the new URL appears
+    // immediately; editing an already-live page doesn't need a sitemap bust.
+    const isFirstPublish = !wasPublished
+    revalidateSlug(doc?.slug, isFirstPublish)
 
     // A renamed slug leaves the old URL and old data tag cached, so clear those too.
     if (previousDoc?.slug && previousDoc.slug !== doc?.slug) {
       payload.logger.info(`Revalidating old page path ${pathFor(previousDoc.slug)}`)
-      revalidateSlug(previousDoc.slug)
+      revalidateSlug(previousDoc.slug, true)
     }
   } else if (wasPublished && !isDraftSave) {
     // Unpublish / reject / request-changes on a live page: the cached copy must
     // stop being served, so bust the slug it was published under.
     payload.logger.info(`Revalidating unpublished page ${pathFor(previousDoc?.slug) ?? '(no slug)'}`)
-    revalidateSlug(previousDoc?.slug)
+    revalidateSlug(previousDoc?.slug, true)
     if (doc?.slug && doc.slug !== previousDoc?.slug) revalidateSlug(doc.slug)
   }
   // Draft → draft (autosaves, submissions for approval, editor saves): nothing
@@ -113,6 +117,6 @@ export const revalidatePageAfterDelete: CollectionAfterDeleteHook = ({
   req: { context },
 }) => {
   if (context?.skipRevalidate) return doc
-  revalidateSlug(doc?.slug)
+  revalidateSlug(doc?.slug, true)
   return doc
 }

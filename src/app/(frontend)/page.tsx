@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
 import { getPayload } from 'payload'
 
@@ -5,6 +6,12 @@ import config from '@/payload.config'
 import { RenderHomeBlocks } from '@/blocks/HomeBlocks'
 import { LivePreviewPage } from '@/components/LivePreviewPage'
 import { getCachedPageBySlug } from '@/utilities/getCachedDocument'
+import { generateMeta } from '@/utilities/generateMeta'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getCachedPageBySlug('home')
+  return generateMeta({ doc: page as any, pathname: '/' })
+}
 
 /**
  * Home page (/).

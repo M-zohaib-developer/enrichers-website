@@ -1,8 +1,15 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 
 import config from '@/payload.config'
 import { RenderHomeBlocks } from '@/blocks/HomeBlocks'
+
+// Admin-only preview tool — must never be indexed by search engines.
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+}
+
 import { HOME_BLOCKS } from '@/blocks/homeDefaults'
 
 /**

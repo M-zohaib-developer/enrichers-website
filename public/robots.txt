@@ -1,0 +1,14 @@
+# *
+User-agent: *
+Disallow: /admin
+
+# *
+User-agent: *
+Disallow: /block-preview
+
+# Host
+Host: https://enrichers.com.pk
+
+# Sitemaps
+Sitemap: https://enrichers.com.pk/sitemap.xml
+Sitemap: https://enrichers.com.pk/pages-sitemap.xml

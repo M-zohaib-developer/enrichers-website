@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { draftMode } from 'next/headers'
 import { getPayload } from 'payload'
@@ -6,6 +7,18 @@ import config from '@/payload.config'
 import { RenderHomeBlocks } from '@/blocks/HomeBlocks'
 import { LivePreviewPage } from '@/components/LivePreviewPage'
 import { getCachedPageBySlug } from '@/utilities/getCachedDocument'
+import { generateMeta } from '@/utilities/generateMeta'
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ articleSlug: string }>
+}): Promise<Metadata> {
+  const { articleSlug } = await params
+  // Blog articles are stored in the pages collection with slug "blogs/<articleSlug>"
+  const page = await getCachedPageBySlug(`blogs/${articleSlug}`)
+  return generateMeta({ doc: page as any, pathname: `/blogs/${articleSlug}`, ogType: 'article' })
+}
 
 /**
  * Pre-render published blog articles (`pages` with a `blogs/<articleSlug>` slug)

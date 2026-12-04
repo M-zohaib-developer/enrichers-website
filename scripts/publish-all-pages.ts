@@ -36,7 +36,8 @@ const run = async () => {
 
   for (const doc of docs) {
     const status = (doc as unknown as { _status?: string })._status
-    if (status === 'published') {
+    const reviewStatus = (doc as unknown as { reviewStatus?: string }).reviewStatus
+    if (status === 'published' && reviewStatus === 'approved') {
       skipped++
       continue
     }
@@ -44,10 +45,9 @@ const run = async () => {
     await payload.update({
       collection: 'pages',
       id: doc.id,
-      data: { _status: 'published' } as never,
+      data: { _status: 'published', reviewStatus: 'approved' } as never,
       overrideAccess: true,
-      // Skip revalidation chatter; the pages are re-rendered on next request.
-      context: { skipRevalidate: true },
+      context: { skipReviewGuard: true, skipRevalidate: true },
     })
     published++
   }

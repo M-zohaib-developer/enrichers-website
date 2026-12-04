@@ -5,6 +5,9 @@ import './globals.css'
 import { Header } from '@/Header/Component'
 import { Footer } from '@/Footer/Component'
 import { WhatsAppFloat } from '@/components/WhatsAppFloat'
+import { getCachedGlobal } from '@/utilities/getGlobals'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { SITE_TITLE_FALLBACK, SITE_NAME_FALLBACK } from '@/utilities/siteTitle'
 
 // Weights match the reference build exactly: it ships Albert Sans 300/400/600/700
 // and Source Sans 3 400/600/700. Dropping 700 here would make `font-bold` render
@@ -24,52 +27,52 @@ const sourceSans3 = Source_Sans_3({
 })
 
 /**
- * Site metadata, taken from the reference build's own <head>.
+ * Root metadata — now DB-driven via the site-settings global (Settings →
+ * Site Identity). Falls back to the previous hardcoded constants so the site
+ * is never blank on a fresh database.
  *
- * The browser-tab icon is `src/app/favicon.ico` — Next picks that filename up
- * by convention, so it needs no entry here. It is the reference's own icon
- * (a 16px + 32px multi-size .ico), not a re-render.
- *
- * `metadataBase` matters: without it Next cannot turn the relative OG image
- * path into the absolute URL that scrapers require, and it silently warns
- * instead of failing, so a missing one shows up only as a blank social card.
+ * Title strategy: the layout exports a plain `title` string (no template),
+ * because generateMeta on each page already builds a fully-suffixed title
+ * ("About - Enrichers Investment Group (EIG)"). A `title.template` here would
+ * append the suffix a second time. Each page's generateMetadata overrides this
+ * root value completely, so the layout title only shows on pages that have no
+ * generateMetadata of their own (admin routes, block-preview, etc.).
  */
-const SITE_NAME = 'Enrichers Investment Group'
-const SITE_DESCRIPTION =
-  'Trade PSX equities and PMEX commodities with a licensed broker. Research, risk management and 24/5 client support from Lahore since 2011.'
-const OG_TITLE = 'Enrichers — SECP-regulated PSX & PMEX broker in Pakistan'
+export async function generateMetadata(): Promise<Metadata> {
+  let siteTitle = SITE_TITLE_FALLBACK
+  let siteName = SITE_NAME_FALLBACK
+  let description: string | undefined
+  let faviconUrl: string | undefined
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'),
-  // The reference appends its variant label to the tab title; `template` keeps
-  // inner pages to "<Page> · Enrichers" rather than repeating the whole line.
-  title: {
-    default: `${OG_TITLE} · Candidate A (Clear Path)`,
-    template: '%s · Enrichers',
-  },
-  description: SITE_DESCRIPTION,
-  applicationName: SITE_NAME,
-  openGraph: {
-    type: 'website',
-    locale: 'en_PK',
-    siteName: SITE_NAME,
-    title: OG_TITLE,
-    description: SITE_DESCRIPTION,
-    images: [
-      {
-        url: '/brand/enrichers-logo-enhanced.png',
-        width: 1140,
-        height: 396,
-        alt: SITE_NAME,
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary',
-    title: OG_TITLE,
-    description: SITE_DESCRIPTION,
-    images: ['/brand/enrichers-logo-enhanced.png'],
-  },
+  try {
+    const settings = (await getCachedGlobal('site-settings', 1)()) as any
+    siteTitle = settings?.siteTitle?.trim() || siteTitle
+    siteName = settings?.siteName?.trim() || siteName
+    description = settings?.siteDescription?.trim() || undefined
+    faviconUrl =
+      typeof settings?.favicon === 'object' && settings.favicon?.url
+        ? settings.favicon.url
+        : undefined
+  } catch {
+    // keep the fallbacks — the layout must never 500
+  }
+
+  const icons: Metadata['icons'] = faviconUrl
+    ? { icon: faviconUrl, apple: faviconUrl }
+    : { icon: [{ url: '/favicon.ico', sizes: 'any' }] }
+
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'),
+    title: siteTitle,
+    ...(description ? { description } : {}),
+    robots: { index: true, follow: true },
+    applicationName: siteName,
+    icons,
+    openGraph: await mergeOpenGraph(),
+    twitter: {
+      card: 'summary_large_image',
+    },
+  }
 }
 
 export default async function RootLayout(props: { children: React.ReactNode }) {

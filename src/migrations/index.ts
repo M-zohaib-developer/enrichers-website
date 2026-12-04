@@ -4,6 +4,7 @@ import * as migration_20261127_053046_add_landing_page_fields from './20261127_0
 import * as migration_20261127_075101_add_email_settings from './20261127_075101_add_email_settings';
 import * as migration_20261128_105735_add_review_workflow from './20261128_105735_add_review_workflow';
 import * as migration_20261203_070221_add_form_notifications_to from './20261203_070221_add_form_notifications_to';
+import * as migration_20261203_143434_add_seo_fields from './20261203_143434_add_seo_fields';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261203_070221_add_form_notifications_to.up,
     down: migration_20261203_070221_add_form_notifications_to.down,
-    name: '20261203_070221_add_form_notifications_to'
+    name: '20261203_070221_add_form_notifications_to',
+  },
+  {
+    up: migration_20261203_143434_add_seo_fields.up,
+    down: migration_20261203_143434_add_seo_fields.down,
+    name: '20261203_143434_add_seo_fields',
   },
 ];

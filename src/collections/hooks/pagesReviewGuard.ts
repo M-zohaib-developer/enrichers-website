@@ -146,8 +146,11 @@ export const pagesReviewGuard: CollectionBeforeChangeHook = async ({
       data._status = 'draft'
     }
     // Rejecting a pending page (pending→draft) also unpublishes if the row
-    // was somehow still marked published.
-    if (nextStatusRaw !== 'approved' && originalDoc?._status === 'published') {
+    // was somehow still marked published. Only fires when the review status is
+    // actually changing (a real rejection/downgrade), not when an admin edits
+    // or publishes a page whose reviewStatus was never set to 'approved' (e.g.
+    // pages published directly via script without going through the workflow).
+    if (nextStatusRaw !== 'approved' && originalDoc?._status === 'published' && nextStatusRaw !== prevStatus) {
       data._status = 'draft'
     }
   }
