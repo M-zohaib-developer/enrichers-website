@@ -113,6 +113,13 @@ export const videoGallery: Block = {
       fields: [
         { name: 'title', type: 'text', required: true },
         { name: 'playlistUrl', type: 'text', required: true, label: 'YouTube playlist URL or ID' },
+        {
+          name: 'thumbnail',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Thumbnail (optional)',
+          admin: { description: 'Cover image shown on the Playlists tab. Leave blank to use a plain play-icon placeholder.' },
+        },
       ],
     },
     {

@@ -7,7 +7,9 @@ import config from '@/payload.config'
 import { RenderHomeBlocks } from '@/blocks/HomeBlocks'
 import { LivePreviewPage } from '@/components/LivePreviewPage'
 import { getCachedPageBySlug } from '@/utilities/getCachedDocument'
-import { generateMeta } from '@/utilities/generateMeta'
+import { generateMeta, getCanonicalURL } from '@/utilities/generateMeta'
+import { JsonLd } from '@/components/JsonLd'
+import { buildArticleSchema, buildBreadcrumbSchema } from '@/utilities/schemaOrg'
 
 export async function generateMetadata({
   params,
@@ -81,5 +83,26 @@ export default async function ArticlePage({
   // postMessage stream, so unsaved edits appear instantly without any DB write.
   if (draft) return <LivePreviewPage initialPage={page as any} />
 
-  return <RenderHomeBlocks blocks={(page.layout ?? []) as any} />
+  const p = page as any
+  const articleSchema = buildArticleSchema({
+    title: p.title || articleSlug,
+    description: p.meta?.description?.trim() || undefined,
+    url: getCanonicalURL(`/blogs/${articleSlug}`),
+    imageUrl: p.meta?.image?.url ? getCanonicalURL(p.meta.image.url) : undefined,
+    publishedAt: p.publishedAt || p.createdAt || undefined,
+    updatedAt: p.updatedAt || undefined,
+  })
+  const breadcrumb = buildBreadcrumbSchema([
+    { name: 'Home', url: getCanonicalURL('/') },
+    { name: 'Articles', url: getCanonicalURL('/blogs') },
+    { name: p.title || articleSlug, url: getCanonicalURL(`/blogs/${articleSlug}`) },
+  ])
+
+  return (
+    <>
+      <JsonLd data={articleSchema} />
+      <JsonLd data={breadcrumb} />
+      <RenderHomeBlocks blocks={(p.layout ?? []) as any} />
+    </>
+  )
 }

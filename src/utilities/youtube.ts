@@ -324,6 +324,41 @@ export async function syncChannel(
   }
 }
 
+/**
+ * Fetches thumbnails for specific playlist IDs — used to fill in the thumbnail
+ * for manual playlists that have no custom thumbnail uploaded in admin.
+ * Returns a map of playlistId → thumbnail URL.
+ * Returns an empty map silently when the API key is not configured.
+ */
+export async function fetchPlaylistThumbnailMap(
+  playlistIds: string[],
+): Promise<Map<string, string>> {
+  const out = new Map<string, string>()
+  if (!playlistIds.length) return out
+  const s = await getYouTubeSettings()
+  if (!s.youtubeApiKey) return out
+  try {
+    const data = await ytFetch<any>(
+      'playlists',
+      { part: 'snippet', id: playlistIds.join(','), maxResults: '50' },
+      s.youtubeApiKey,
+    )
+    for (const item of data?.items || []) {
+      const id: string = item.id
+      const thumb =
+        item.snippet?.thumbnails?.maxres?.url ||
+        item.snippet?.thumbnails?.high?.url ||
+        item.snippet?.thumbnails?.medium?.url ||
+        item.snippet?.thumbnails?.default?.url ||
+        ''
+      if (id && thumb) out.set(id, thumb)
+    }
+  } catch {
+    // API key might be invalid or quota exceeded — silently return empty map
+  }
+  return out
+}
+
 /** Public, cached entry point used by the server component. */
 export async function getYouTubeData(
   categoryRules?: Array<{ category?: string; keywords?: string }>,

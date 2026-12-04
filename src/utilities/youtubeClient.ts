@@ -49,6 +49,7 @@ type ManualVideoInput = {
 type ManualPlaylistInput = {
   title?: string
   playlistUrl?: string
+  thumbnail?: MediaValue
 }
 
 export function buildManualVideos(items: ManualVideoInput[]): GalleryVideo[] {
@@ -84,7 +85,7 @@ export function buildManualPlaylists(items: ManualPlaylistInput[]): GalleryPlayl
       id,
       title: p.title || 'Playlist',
       itemCount: 0,
-      thumbnail: '',
+      thumbnail: imageSrc(p.thumbnail as MediaValue) || '',
       videoIds: [],
     })
   }

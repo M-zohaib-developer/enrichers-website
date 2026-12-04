@@ -1,7 +1,7 @@
 import { Eyebrow, imageSrc, imageAlt, type BlockData, type MediaValue } from './shared'
 import { VideoGalleryClient, type GalleryVideo, type GalleryPlaylist } from './VideoGalleryClient'
 import { buildManualVideos, buildManualPlaylists, buildCategoryPlaylists } from '@/utilities/youtubeClient'
-import { getYouTubeData, type YouTubeData } from '@/utilities/youtube'
+import { getYouTubeData, fetchPlaylistThumbnailMap, type YouTubeData } from '@/utilities/youtube'
 import Image from 'next/image'
 
 const CATEGORY_ORDER = ['PSX', 'PMEX', 'Market Updates', 'Educational Videos', 'Company Updates']
@@ -102,6 +102,18 @@ export async function VideoGallery({ data }: { data: BlockData }) {
   // from the loaded videos so the Playlists tab is always populated.
   if (sourceMode === 'manual' && playlists.length === 0 && videos.length > 0) {
     playlists = buildCategoryPlaylists(videos, CATEGORY_ORDER)
+  }
+
+  // Fill in thumbnails for any playlist that still has none.
+  // 1. Try YouTube API (needs API key in Settings → YouTube).
+  // 2. Fall back to the first loaded video's thumbnail so the card is never blank.
+  const missingThumbIds = playlists.filter((p) => !p.thumbnail).map((p) => p.id)
+  if (missingThumbIds.length) {
+    const ytThumbs = await fetchPlaylistThumbnailMap(missingThumbIds)
+    const firstVideoThumb = videos[0]?.thumbnail || ''
+    playlists = playlists.map((p) =>
+      p.thumbnail ? p : { ...p, thumbnail: ytThumbs.get(p.id) || firstVideoThumb },
+    )
   }
 
   const logo = imageSrc(data.channelLogo as MediaValue, '/brand/enrichers-logo-enhanced.webp')

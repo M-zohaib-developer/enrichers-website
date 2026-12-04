@@ -10,7 +10,11 @@ type Props = {
 export function generatePreviewPath({ collection, slug }: Props): string | null {
   if (!slug) return null
 
-  const base = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
+  // In development always preview on the local dev server, not the production URL.
+  const base =
+    process.env.NODE_ENV === 'production'
+      ? (process.env.NEXT_PUBLIC_SERVER_URL || 'https://enrichers.com.pk').replace(/\/$/, '')
+      : `http://localhost:${process.env.PORT || 3000}`
 
   // Keep nested routes such as `blogs/article-slug` as real path segments.
   // Encoding the slash produces `/blogs%2Farticle-slug`, which Next.js cannot

@@ -7,7 +7,9 @@ import config from '@/payload.config'
 import { RenderHomeBlocks } from '@/blocks/HomeBlocks'
 import { LivePreviewPage } from '@/components/LivePreviewPage'
 import { getCachedPageBySlug } from '@/utilities/getCachedDocument'
-import { generateMeta } from '@/utilities/generateMeta'
+import { generateMeta, getCanonicalURL } from '@/utilities/generateMeta'
+import { JsonLd } from '@/components/JsonLd'
+import { buildBreadcrumbSchema, buildFaqSchema } from '@/utilities/schemaOrg'
 
 export async function generateMetadata({
   params,
@@ -89,5 +91,35 @@ export default async function ContentPage({ params }: { params: Promise<{ slug: 
   // postMessage stream, so unsaved edits appear instantly without any DB write.
   if (draft) return <LivePreviewPage initialPage={page as any} />
 
-  return <RenderHomeBlocks blocks={(page.layout ?? []) as any} />
+  const breadcrumb = buildBreadcrumbSchema([
+    { name: 'Home', url: getCanonicalURL('/') },
+    { name: (page as any).title || slug, url: getCanonicalURL(`/${slug}`) },
+  ])
+
+  // Collect Q&A pairs from faqAccordion and accountFaq blocks for FAQPage schema
+  const faqItems: Array<{ question: string; answer: string }> = []
+  for (const block of (page.layout ?? []) as any[]) {
+    if (block.blockType === 'faqAccordion' && Array.isArray(block.items)) {
+      for (const item of block.items) {
+        if (item.question && item.answer) faqItems.push({ question: item.question, answer: item.answer })
+      }
+    }
+    if (block.blockType === 'accountFaq' && Array.isArray(block.categories)) {
+      for (const cat of block.categories) {
+        if (Array.isArray(cat.items)) {
+          for (const item of cat.items) {
+            if (item.question && item.answer) faqItems.push({ question: item.question, answer: item.answer })
+          }
+        }
+      }
+    }
+  }
+
+  return (
+    <>
+      <JsonLd data={breadcrumb} />
+      {faqItems.length > 0 && <JsonLd data={buildFaqSchema(faqItems)} />}
+      <RenderHomeBlocks blocks={(page.layout ?? []) as any} />
+    </>
+  )
 }

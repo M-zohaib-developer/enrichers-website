@@ -8,6 +8,13 @@ import { WhatsAppFloat } from '@/components/WhatsAppFloat'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { SITE_TITLE_FALLBACK, SITE_NAME_FALLBACK } from '@/utilities/siteTitle'
+import { JsonLd } from '@/components/JsonLd'
+import { buildOrganizationSchema, buildWebSiteSchema } from '@/utilities/schemaOrg'
+import {
+  GoogleTagManagerHead,
+  GoogleTagManagerBody,
+  GoogleAnalytics,
+} from '@/components/Analytics'
 
 // Weights match the reference build exactly: it ships Albert Sans 300/400/600/700
 // and Source Sans 3 400/600/700. Dropping 700 here would make `font-bold` render
@@ -67,10 +74,41 @@ export async function generateMetadata(): Promise<Metadata> {
     ...(description ? { description } : {}),
     robots: { index: true, follow: true },
     applicationName: siteName,
+    authors: [{ name: 'Enrichers Investment Group', url: process.env.NEXT_PUBLIC_SERVER_URL || 'https://enrichers.com.pk' }],
     icons,
-    openGraph: await mergeOpenGraph(),
+    // Google Search Console: set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION in .env
+    // Bing Webmaster:        set NEXT_PUBLIC_BING_SITE_VERIFICATION in .env
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+      process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? {
+          verification: {
+            ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+              ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+              : {}),
+            ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+              ? { other: { 'msvalidate.01': [process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION] } }
+              : {}),
+          },
+        }
+      : {}),
+    openGraph: await mergeOpenGraph({
+      locale: 'en_PK',
+    }),
     twitter: {
       card: 'summary_large_image',
+      site: '@Enrichers_Pak',
+      creator: '@Enrichers_Pak',
+    },
+    // Arbitrary meta tags not covered by the Next.js Metadata API
+    other: {
+      // Local SEO — Lahore, Pakistan
+      'geo.region': 'PK-PB',
+      'geo.placename': 'Lahore, Punjab, Pakistan',
+      'ICBM': '31.5204, 74.3587',
+      // Brand colour shown in browser chrome on Android/PWA
+      'theme-color': '#07111f',
+      // AI / LLM crawler hint
+      'llms-txt': `${(process.env.NEXT_PUBLIC_SERVER_URL || 'https://enrichers.com.pk').replace(/\/$/, '')}/llms.txt`,
     },
   }
 }
@@ -78,9 +116,31 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
 
+  let orgLogoUrl: string | undefined
+  try {
+    const settings = (await getCachedGlobal('site-settings', 1)()) as any
+    orgLogoUrl =
+      typeof settings?.organizationLogo === 'object' && settings.organizationLogo?.url
+        ? settings.organizationLogo.url
+        : undefined
+  } catch {
+    // keep the hardcoded fallback
+  }
+
   return (
-    <html lang="en" className={`${albertSans.variable} ${sourceSans3.variable}`}>
+    <html lang="en-PK" className={`${albertSans.variable} ${sourceSans3.variable}`}>
+      <head>
+        {/* Sitewide structured data — GEO signals for Google AI Mode, Perplexity, ChatGPT */}
+        <JsonLd data={buildOrganizationSchema(orgLogoUrl)} />
+        <JsonLd data={buildWebSiteSchema()} />
+        {/* Google Tag Manager — set NEXT_PUBLIC_GTM_ID in .env to activate */}
+        <GoogleTagManagerHead />
+        {/* GA4 direct — only if NOT routing through GTM; set NEXT_PUBLIC_GA_MEASUREMENT_ID */}
+        <GoogleAnalytics />
+      </head>
       <body>
+        {/* GTM <noscript> fallback must be the first element inside <body> */}
+        <GoogleTagManagerBody />
         <Header />
         <main className="page-blocks">{children}</main>
         <Footer />

@@ -1660,6 +1660,10 @@ export interface Page {
           | {
               title: string;
               playlistUrl: string;
+              /**
+               * Cover image shown on the Playlists tab. Leave blank to use a plain play-icon placeholder.
+               */
+              thumbnail?: (number | null) | Media;
               id?: string | null;
             }[]
           | null;
@@ -3545,6 +3549,7 @@ export interface PagesSelect<T extends boolean = true> {
                 | {
                     title?: T;
                     playlistUrl?: T;
+                    thumbnail?: T;
                     id?: T;
                   };
               categoryRules?:

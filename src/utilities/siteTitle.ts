@@ -10,6 +10,20 @@ export const SITE_TITLE_FALLBACK = 'Enrichers Investment Group (EIG)'
 export const SITE_NAME_FALLBACK = 'Enrichers'
 export const TITLE_SEPARATOR_FALLBACK = '-'
 
+/**
+ * Compliance guard for a regulated broker: metadata must never carry an
+ * outcome promise — "guaranteed", "risk-free", "safe" — regardless of who
+ * typed the copy into the CMS. A match discards the whole string; the caller
+ * falls through to the next fallback rather than publishing misleading copy.
+ */
+const RISK_WORDING = /\b(guarantee(?:d)?|risk[- ]?free|safe(?:ly)?)\b/i
+
+export const sanitizeSeoText = (text: string | null | undefined): string | undefined => {
+  const trimmed = text?.trim()
+  if (!trimmed) return undefined
+  return RISK_WORDING.test(trimmed) ? undefined : trimmed
+}
+
 /** Google truncates a result title around this length. */
 export const MAX_TITLE_LENGTH = 60
 

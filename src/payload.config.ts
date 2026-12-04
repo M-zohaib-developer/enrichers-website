@@ -21,6 +21,12 @@ import type { Page } from './payload-types'
 
 const NEXT_PUBLIC_SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
+// Only pass serverURL to Payload in production. In development, leaving it unset makes
+// Payload return relative media paths (/api/media/file/…) served from the local dev server.
+// In production, the absolute URL is needed so media URLs work from external contexts
+// (email, API consumers, sitemap, etc.).
+const payloadServerURL = process.env.NODE_ENV === 'production' ? NEXT_PUBLIC_SERVER_URL : undefined
+
 const generateTitle: GenerateTitle<Page> = async ({ doc, req }) => {
   let siteTitle = SITE_TITLE_FALLBACK
   let separator = TITLE_SEPARATOR_FALLBACK
@@ -51,7 +57,7 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
-  serverURL: NEXT_PUBLIC_SERVER_URL,
+  ...(payloadServerURL ? { serverURL: payloadServerURL } : {}),
   admin: {
     user: Users.slug,
     meta: {
