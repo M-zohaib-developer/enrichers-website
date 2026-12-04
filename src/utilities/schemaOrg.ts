@@ -6,7 +6,9 @@
  * directly to <JsonLd /> without an extra assertion.
  */
 
-const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'https://enrichers.com.pk'
+import { SITE_ORIGIN } from './siteURL'
+
+const SITE_URL = SITE_ORIGIN
 const LOGO_URL = `${SITE_URL}/brand/enrichers-logo-enhanced.png`
 
 /** Reusable organization node — referenced by @id on every schema that needs it. */

@@ -4,10 +4,9 @@ import { unstable_cache } from 'next/cache'
 
 import config from '@payload-config'
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SERVER_URL ||
-  process.env.VERCEL_PROJECT_PRODUCTION_URL ||
-  'https://enrichers.com.pk'
+import { SITE_ORIGIN } from '@/utilities/siteURL'
+
+const SITE_URL = SITE_ORIGIN
 
 const getPagesSitemap = unstable_cache(
   async () => {

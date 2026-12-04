@@ -10,6 +10,8 @@ import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { SITE_TITLE_FALLBACK, SITE_NAME_FALLBACK } from '@/utilities/siteTitle'
 import { JsonLd } from '@/components/JsonLd'
 import { buildOrganizationSchema, buildWebSiteSchema } from '@/utilities/schemaOrg'
+import { SITE_ORIGIN } from '@/utilities/siteURL'
+import { THEME_COLOR } from '@/utilities/brandMeta'
 import {
   GoogleTagManagerHead,
   GoogleTagManagerBody,
@@ -71,7 +73,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ...(description ? { description } : {}),
     robots: { index: true, follow: true },
     applicationName: siteName,
-    authors: [{ name: 'Enrichers Investment Group', url: process.env.NEXT_PUBLIC_SERVER_URL || 'https://enrichers.com.pk' }],
+    authors: [{ name: 'Enrichers Investment Group', url: SITE_ORIGIN }],
     icons,
     // Google Search Console: set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION in .env
     // Bing Webmaster:        set NEXT_PUBLIC_BING_SITE_VERIFICATION in .env
@@ -103,9 +105,9 @@ export async function generateMetadata(): Promise<Metadata> {
       'geo.placename': 'Lahore, Punjab, Pakistan',
       'ICBM': '31.5204, 74.3587',
       // Brand colour shown in browser chrome on Android/PWA
-      'theme-color': '#07111f',
+      'theme-color': THEME_COLOR,
       // AI / LLM crawler hint
-      'llms-txt': `${(process.env.NEXT_PUBLIC_SERVER_URL || 'https://enrichers.com.pk').replace(/\/$/, '')}/llms.txt`,
+      'llms-txt': `${SITE_ORIGIN}/llms.txt`,
     },
   }
 }

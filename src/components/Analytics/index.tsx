@@ -27,11 +27,13 @@ export function GoogleTagManagerBody() {
   if (!id) return null
   return (
     <noscript>
+      {/* GTM's published snippet uses an inline style here; `hidden` + the
+          zero dimensions are equivalent and keep the no-inline-styles rule. */}
       <iframe
         src={`https://www.googletagmanager.com/ns.html?id=${id}`}
         height="0"
         width="0"
-        style={{ display: 'none', visibility: 'hidden' }}
+        className="invisible hidden"
       />
     </noscript>
   )

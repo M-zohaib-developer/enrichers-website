@@ -21,11 +21,22 @@ import type { Page } from './payload-types'
 
 const NEXT_PUBLIC_SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
-// Only pass serverURL to Payload in production. In development, leaving it unset makes
-// Payload return relative media paths (/api/media/file/…) served from the local dev server.
-// In production, the absolute URL is needed so media URLs work from external contexts
-// (email, API consumers, sitemap, etc.).
-const payloadServerURL = process.env.NODE_ENV === 'production' ? NEXT_PUBLIC_SERVER_URL : undefined
+// `serverURL` is deliberately NEVER set.
+//
+// When it is set, Payload prefixes every media `url` with it, so an image becomes
+// e.g. http://localhost:3000/api/media/file/logo.webp. That absolute URL is baked
+// into the rendered HTML and breaks the moment the site is served from any other
+// origin than the one in the env var — which is exactly what happened in
+// production: NEXT_PUBLIC_SERVER_URL was unset on the server, the fallback
+// `http://localhost:3000` was used, and every image 404'd for real visitors.
+//
+// With serverURL unset, Payload returns relative paths (/api/media/file/…) which
+// resolve against whatever origin is actually serving the page. They work on
+// localhost, on the staging domain and on the final domain with no config change,
+// and next/image serves them via `localPatterns` with no SSRF check.
+//
+// SEO canonical/OG URLs do NOT come from here — they read NEXT_PUBLIC_SERVER_URL
+// directly via getCanonicalURL(), so absolute URLs are still correct in metadata.
 
 const generateTitle: GenerateTitle<Page> = async ({ doc, req }) => {
   let siteTitle = SITE_TITLE_FALLBACK
@@ -57,7 +68,7 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
-  ...(payloadServerURL ? { serverURL: payloadServerURL } : {}),
+  // serverURL intentionally omitted — see the note at the top of this file.
   admin: {
     user: Users.slug,
     meta: {

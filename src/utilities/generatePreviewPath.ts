@@ -1,3 +1,5 @@
+import { SITE_ORIGIN } from './siteURL'
+
 const collectionPrefixMap: Record<string, string> = {
   pages: '',
 }
@@ -13,7 +15,7 @@ export function generatePreviewPath({ collection, slug }: Props): string | null 
   // In development always preview on the local dev server, not the production URL.
   const base =
     process.env.NODE_ENV === 'production'
-      ? (process.env.NEXT_PUBLIC_SERVER_URL || 'https://enrichers.com.pk').replace(/\/$/, '')
+      ? SITE_ORIGIN
       : `http://localhost:${process.env.PORT || 3000}`
 
   // Keep nested routes such as `blogs/article-slug` as real path segments.

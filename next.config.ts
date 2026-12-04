@@ -8,24 +8,25 @@ const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
   images: {
-    // In local dev, Payload's serverURL defaults to http://localhost:3000 and
-    // prefixes every media URL with that origin. Next.js SSRF protection blocks
-    // requests to private IPs (127.0.0.1). This flag lifts that block for dev.
-    // In production Payload uses https://enrichers.com.pk — a public IP — so
-    // the flag has no effect there.
+    // Payload no longer sets serverURL, so media URLs are relative and served
+    // via `localPatterns` below — no network fetch and no SSRF check. This flag
+    // only matters for stale ISR entries still holding absolute localhost URLs
+    // from before that change; it can be dropped once caches have rolled over.
     dangerouslyAllowLocalIP: true,
-    // Allow absolute URLs returned by Payload when serverURL is set.
-    // Payload prefixes media `url` fields with serverURL when populating
-    // relations at depth ≥ 1. Without these entries next/image throws for
-    // any absolute media URL — even a self-referential one on the same host.
+    // Safety net for any absolute media URL that predates the relative-URL
+    // change (cached ISR payloads, seeded rows). New renders don't need these.
     remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'enrichers-final.innovidio.com',
+        pathname: '/api/media/file/**',
+      },
       {
         protocol: 'https',
         hostname: 'enrichers.com.pk',
         pathname: '/api/media/file/**',
       },
       {
-        // Local dev: NEXT_PUBLIC_SERVER_URL defaults to http://localhost:3000
         protocol: 'http',
         hostname: 'localhost',
         pathname: '/api/media/file/**',

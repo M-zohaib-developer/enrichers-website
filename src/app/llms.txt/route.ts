@@ -12,7 +12,9 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 
-const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'https://enrichers.com.pk').replace(/\/$/, '')
+import { SITE_ORIGIN } from '@/utilities/siteURL'
+
+const SITE = SITE_ORIGIN
 
 export async function GET() {
   const lines: string[] = []

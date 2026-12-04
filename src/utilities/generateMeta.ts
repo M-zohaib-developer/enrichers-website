@@ -9,6 +9,7 @@ import {
   SITE_TITLE_FALLBACK,
   TITLE_SEPARATOR_FALLBACK,
 } from './siteTitle'
+import { getAbsoluteURL } from './siteURL'
 
 /**
  * Per-page keyword arrays, hardcoded in code — these never require admin input
@@ -271,19 +272,13 @@ const KEYWORDS_BY_PATH: Record<string, string[]> = {
  * The authoritative canonical origin.
  *
  * NEXT_PUBLIC_SERVER_URL is used as the metadataBase so relative paths in OG
- * images resolve correctly in development. The canonical href always uses the
- * production domain so staging/preview deployments don't generate alternate
- * canonical tags that compete with the live ones.
+ * images resolve correctly in development, and as the canonical origin via
+ * SITE_ORIGIN so canonical tags always name the site's real public domain.
  */
-const CANONICAL_ORIGIN = 'https://enrichers.com.pk'
-
 export const getServerSideURL = (): string =>
   process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
-export const getCanonicalURL = (pathname: string): string => {
-  const path = pathname.startsWith('/') ? pathname : `/${pathname}`
-  return new URL(path, CANONICAL_ORIGIN).toString()
-}
+export const getCanonicalURL = (pathname: string): string => getAbsoluteURL(pathname)
 
 const getImageURL = (image?: Media | number | null): string => {
   const fallback = getCanonicalURL('/brand/enrichers-logo-enhanced.png')

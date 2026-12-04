@@ -12,8 +12,8 @@ module.exports = {
       max_memory_restart: '1G',
       env: {
         NODE_ENV: 'production',
-        PORT: '3000',
-        PORT_MAX: '3099',
+        PORT: '3030',
+        PORT_MAX: '3030',
       },
     },
   ],
