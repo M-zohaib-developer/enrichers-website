@@ -26,6 +26,24 @@ export const productRange: Block = {
         },
         { name: 'quote', type: 'text', label: 'Dark panel quote' },
         {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Dark panel image (optional)',
+          admin: {
+            components: {
+              Description: {
+                path: '@/fields/ImageGuide#ImageGuide',
+                clientProps: {
+                  size: '960 × 640',
+                  ratio: 1.5,
+                  hint: 'Landscape 3:2 · the quote above is shown on top of it, so keep the centre uncluttered',
+                },
+              },
+            },
+          },
+        },
+        {
           name: 'table',
           type: 'group',
           label: 'Specification table (replaces dark quote)',

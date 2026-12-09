@@ -4,9 +4,11 @@ import type { BlocksFieldClientComponent, ClientBlock } from 'payload'
 
 import type { BlockInstance, BlockPreviewContent } from '@/utilities/getBlockPreviewContent'
 
-import { BlocksField, Drawer, useForm, useFormFields, useModal } from '@payloadcms/ui'
+import { BlocksField, Drawer, useAuth, useForm, useFormFields, useModal } from '@payloadcms/ui'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
+
+import { isBlockAllowed } from '@/access/permissions'
 
 import type { BlockShape } from './blockPreviews'
 
@@ -58,6 +60,7 @@ const getLabel = (block: ClientBlock): string => {
 
 export const LayoutBlocksField: BlocksFieldClientComponent = (props) => {
   const { field, path, schemaPath } = props
+  const { user } = useAuth()
   const { addFieldRow } = useForm()
   const { closeModal, openModal } = useModal()
   const searchParams = useSearchParams()
@@ -113,12 +116,19 @@ export const LayoutBlocksField: BlocksFieldClientComponent = (props) => {
     openModal(DRAWER_SLUG)
   }, [openModal])
 
+  /**
+   * Only the blocks this account is allowed to use.
+   *
+   * The allowed list is handed out per user on the Super admin page. A user
+   * with no list set (every account that predates the feature) sees all of
+   * them — `isBlockAllowed` treats "unset" as "everything", never as "nothing".
+   */
   const blocks = useMemo(
     () =>
-      ((field?.blocks ?? []) as (ClientBlock | string)[]).filter(
-        (b): b is ClientBlock => typeof b === 'object' && b !== null,
-      ),
-    [field],
+      ((field?.blocks ?? []) as (ClientBlock | string)[])
+        .filter((b): b is ClientBlock => typeof b === 'object' && b !== null)
+        .filter((b) => isBlockAllowed(user as never, b.slug)),
+    [field, user],
   )
 
   const filtered = useMemo(() => {

@@ -57,6 +57,8 @@ import {
   TeamMemberProfilePreview,
 } from './previews/group3'
 
+import { GlossaryLetterGridPreview, VideoGalleryPreview } from './previews/group4'
+
 export type BlockShape = {
   hasArray?: boolean
   hasImage?: boolean
@@ -113,6 +115,8 @@ const previewMap: Record<string, React.ComponentType<PreviewProps>> = {
   focusAreasGrid: FocusAreasGridPreview,
   hospitalityExperienceGrid: HospitalityExperienceGridPreview,
   skarduHotelFeature: SkarduHotelFeaturePreview,
+  glossaryLetterGrid: GlossaryLetterGridPreview,
+  videoGallery: VideoGalleryPreview,
 }
 
 /** Fallback for any block added after this map was written. */

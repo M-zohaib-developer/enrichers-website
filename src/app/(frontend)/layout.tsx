@@ -50,6 +50,11 @@ export async function generateMetadata(): Promise<Metadata> {
   let description: string | undefined
   let faviconUrl: string | undefined
 
+  // Settings → SEO & Analytics wins over .env, so the tokens can be changed
+  // from the admin panel without a redeploy.
+  let googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || ''
+  let bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim() || ''
+
   try {
     const settings = (await getCachedGlobal('site-settings', 1)()) as any
     siteTitle = settings?.siteTitle?.trim() || siteTitle
@@ -59,6 +64,8 @@ export async function generateMetadata(): Promise<Metadata> {
       typeof settings?.favicon === 'object' && settings.favicon?.url
         ? settings.favicon.url
         : undefined
+    googleVerification = settings?.googleSiteVerification?.trim() || googleVerification
+    bingVerification = settings?.bingSiteVerification?.trim() || bingVerification
   } catch {
     // keep the fallbacks — the layout must never 500
   }
@@ -75,18 +82,13 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: siteName,
     authors: [{ name: 'Enrichers Investment Group', url: SITE_ORIGIN }],
     icons,
-    // Google Search Console: set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION in .env
-    // Bing Webmaster:        set NEXT_PUBLIC_BING_SITE_VERIFICATION in .env
-    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
-      process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+    // Search-engine ownership proof — Settings → SEO & Analytics, falling back
+    // to NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION / NEXT_PUBLIC_BING_SITE_VERIFICATION.
+    ...(googleVerification || bingVerification
       ? {
           verification: {
-            ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-              ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
-              : {}),
-            ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
-              ? { other: { 'msvalidate.01': [process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION] } }
-              : {}),
+            ...(googleVerification ? { google: googleVerification } : {}),
+            ...(bingVerification ? { other: { 'msvalidate.01': [bingVerification] } } : {}),
           },
         }
       : {}),
@@ -116,14 +118,18 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
 
   let orgLogoUrl: string | undefined
+  let gtmId: string | undefined
+  let gaId: string | undefined
   try {
     const settings = (await getCachedGlobal('site-settings', 1)()) as any
     orgLogoUrl =
       typeof settings?.organizationLogo === 'object' && settings.organizationLogo?.url
         ? settings.organizationLogo.url
         : undefined
+    gtmId = settings?.gtmId || undefined
+    gaId = settings?.gaMeasurementId || undefined
   } catch {
-    // keep the hardcoded fallback
+    // keep the hardcoded fallback; the Analytics components fall back to .env
   }
 
   return (
@@ -132,14 +138,14 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         {/* Sitewide structured data — GEO signals for Google AI Mode, Perplexity, ChatGPT */}
         <JsonLd data={buildOrganizationSchema(orgLogoUrl)} />
         <JsonLd data={buildWebSiteSchema()} />
-        {/* Google Tag Manager — set NEXT_PUBLIC_GTM_ID in .env to activate */}
-        <GoogleTagManagerHead />
-        {/* GA4 direct — only if NOT routing through GTM; set NEXT_PUBLIC_GA_MEASUREMENT_ID */}
-        <GoogleAnalytics />
+        {/* Google Tag Manager — Settings → SEO & Analytics, or NEXT_PUBLIC_GTM_ID */}
+        <GoogleTagManagerHead id={gtmId} />
+        {/* GA4 direct — only if NOT routing through GTM */}
+        <GoogleAnalytics id={gaId} />
       </head>
       <body>
         {/* GTM <noscript> fallback must be the first element inside <body> */}
-        <GoogleTagManagerBody />
+        <GoogleTagManagerBody id={gtmId} />
         <Header />
         <main className="page-blocks">{children}</main>
         <Footer />

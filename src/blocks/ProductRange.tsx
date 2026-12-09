@@ -1,9 +1,10 @@
 'use client'
 
+import Image from 'next/image'
 import NextLink from 'next/link'
 import { useId, useState } from 'react'
 import { ArrowRightIcon } from '@/components/Icon'
-import { Eyebrow, type BlockData } from './shared'
+import { Eyebrow, imageAlt, imageSrc, type BlockData } from './shared'
 
 export function ProductRange({ data }: { data: BlockData }) {
   const tabs = Array.isArray(data.tabs) ? data.tabs : []
@@ -50,6 +51,7 @@ export function ProductRange({ data }: { data: BlockData }) {
 
           {tabs.map((tab: any, i: number) => {
             const features = Array.isArray(tab.features) ? tab.features : []
+            const panelImage = imageSrc(tab.image)
             return (
               <div
                 key={i}
@@ -108,29 +110,49 @@ export function ProductRange({ data }: { data: BlockData }) {
                         </tbody>
                       </table>
                     </div>
-                  ) : tab.quote ? (
+                  ) : panelImage || tab.quote ? (
+                    /* One dark panel carries both: an uploaded image becomes the
+                       background and the quote sits on top of it. With no image
+                       the lattice pattern fills in, as before. */
                     <div className="theme-inverse relative grid min-h-[220px] place-items-center overflow-hidden rounded-sm p-8">
-                      <svg
-                        className="pointer-events-none absolute inset-0 h-full w-full"
-                        aria-hidden="true"
-                        preserveAspectRatio="none"
-                      >
-                        <defs>
-                          <pattern id={`lat-${uid}-${i}`} width="34.64" height="20" patternUnits="userSpaceOnUse">
-                            <path
-                              d="M0 0L34.64 20M0 20L34.64 0M0 0V20M17.32 0V20"
-                              stroke="var(--e-neutral-0)"
-                              strokeOpacity="0.08"
-                              strokeWidth=".8"
-                              fill="none"
-                            />
-                          </pattern>
-                        </defs>
-                        <rect width="100%" height="100%" fill={`url(#lat-${uid}-${i})`} />
-                      </svg>
-                      <p className="relative max-w-[32ch] text-center font-display text-h4 font-light text-text">
-                        &ldquo;{tab.quote}&rdquo;
-                      </p>
+                      {panelImage ? (
+                        <>
+                          <Image
+                            src={panelImage}
+                            alt={imageAlt(tab.image, tab.label || '')}
+                            fill
+                            className="object-cover"
+                            sizes="(min-width: 1024px) 50vw, 100vw"
+                          />
+                          {tab.quote && (
+                            <div className="pointer-events-none absolute inset-0 bg-overlay/55" aria-hidden="true" />
+                          )}
+                        </>
+                      ) : (
+                        <svg
+                          className="pointer-events-none absolute inset-0 h-full w-full"
+                          aria-hidden="true"
+                          preserveAspectRatio="none"
+                        >
+                          <defs>
+                            <pattern id={`lat-${uid}-${i}`} width="34.64" height="20" patternUnits="userSpaceOnUse">
+                              <path
+                                d="M0 0L34.64 20M0 20L34.64 0M0 0V20M17.32 0V20"
+                                stroke="var(--e-neutral-0)"
+                                strokeOpacity="0.08"
+                                strokeWidth=".8"
+                                fill="none"
+                              />
+                            </pattern>
+                          </defs>
+                          <rect width="100%" height="100%" fill={`url(#lat-${uid}-${i})`} />
+                        </svg>
+                      )}
+                      {tab.quote && (
+                        <p className="relative max-w-[32ch] text-center font-display text-h4 font-light text-text">
+                          &ldquo;{tab.quote}&rdquo;
+                        </p>
+                      )}
                     </div>
                   ) : null}
                 </div>

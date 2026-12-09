@@ -62,7 +62,8 @@
     "publish:pages": "tsx scripts/publish-all-pages.ts",
     "verify:drafts": "tsx scripts/verify-drafts.ts",
     "seed:new-pages": "tsx scripts/seed-new-pages.ts",
-    "regenerate:media": "tsx scripts/regenerate-media.ts"
+    "regenerate:media": "tsx scripts/regenerate-media.ts",
+    "make:super-admin": "tsx scripts/make-super-admin.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.88.0",
@@ -70,6 +71,7 @@
     "@payloadcms/live-preview-react": "3.88.0",
     "@payloadcms/next": "3.88.0",
     "@payloadcms/plugin-form-builder": "^3.88.0",
+    "@payloadcms/plugin-mcp": "3.88.0",
     "@payloadcms/plugin-seo": "^3.88.0",
     "@payloadcms/richtext-lexical": "3.88.0",
     "@payloadcms/ui": "3.88.0",
@@ -87,7 +89,8 @@
     "react-dom": "19.2.6",
     "react-hook-form": "^7.71.1",
     "sharp": "0.34.2",
-    "tailwindcss": "^4.1.18"
+    "tailwindcss": "^4.1.18",
+    "zod": "3.25.76"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

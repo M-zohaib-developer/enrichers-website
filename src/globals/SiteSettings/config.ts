@@ -1,7 +1,18 @@
 import type { GlobalConfig } from 'payload'
 
-import { can, hiddenWithout } from '@/access/permissions'
+import { can, hiddenWithout, settingsTabVisible } from '@/access/permissions'
 import { revalidateSettings } from './hooks/revalidateSettings'
+
+/**
+ * Each tab carries an `id` and an `admin.condition`. Payload keys tab
+ * visibility off `tab.id` in form state (not off a field path), so a tab
+ * without an `id` can never be hidden — see addFieldStatePromise's `tab`
+ * branch. The condition receives the logged-in user, which is how a super
+ * admin's per-user tab list (users.allowedSettingsTabs) takes effect.
+ *
+ * The ids here must match SETTINGS_TABS in src/access/permissions.ts — that
+ * list is what the Super admin page draws its checkboxes from.
+ */
 
 /**
  * Site-wide settings — shows as a "Settings" entry in the admin Globals group.
@@ -31,6 +42,8 @@ export const SiteSettings: GlobalConfig = {
       type: 'tabs',
       tabs: [
         {
+          id: 'tab-whatsapp',
+          admin: { condition: settingsTabVisible('whatsapp') },
           label: 'WhatsApp button',
           description: 'A floating WhatsApp button in the bottom-right corner of every page.',
           fields: [
@@ -62,6 +75,8 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
+          id: 'tab-email',
+          admin: { condition: settingsTabVisible('email') },
           label: 'Email (SMTP)',
           description:
             'SMTP credentials used to email form enquiries. Entered here, not in .env. The host/username/password are only readable by logged-in admins — they are never exposed on the public API.',
@@ -152,6 +167,8 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
+          id: 'tab-identity',
+          admin: { condition: settingsTabVisible('identity') },
           label: 'Site Identity',
           description:
             'Controls the browser-tab title and social-share defaults across the whole site. These replace the hardcoded constants — an editor can update them without a code change.',
@@ -233,6 +250,55 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
+          id: 'tab-seo',
+          admin: { condition: settingsTabVisible('seo') },
+          label: 'SEO & Analytics',
+          description:
+            'Tracking and search-engine verification IDs. Unlike the SMTP and YouTube keys, these are NOT secret — every one of them is printed into the public page HTML by design, which is how Google and Bing read them. Filling a field here overrides the matching NEXT_PUBLIC_* variable in .env, so the IDs can be changed without a redeploy.',
+          fields: [
+            {
+              name: 'gaMeasurementId',
+              type: 'text',
+              label: 'Google Analytics 4 measurement ID',
+              admin: {
+                placeholder: 'G-XXXXXXXXXX',
+                description:
+                  'From analytics.google.com → Admin → Data streams → your web stream. Starts with "G-". Leave blank if GA4 is managed inside Google Tag Manager instead — setting both double-counts every visit.',
+              },
+            },
+            {
+              name: 'gtmId',
+              type: 'text',
+              label: 'Google Tag Manager container ID',
+              admin: {
+                placeholder: 'GTM-XXXXXXX',
+                description:
+                  'From tagmanager.google.com → Workspace, top-right of the page. Starts with "GTM-".',
+              },
+            },
+            {
+              name: 'googleSiteVerification',
+              type: 'text',
+              label: 'Google Search Console verification token',
+              admin: {
+                description:
+                  'From search.google.com/search-console → Add property → HTML tag. Paste only the content value, not the whole <meta> tag. Once Search Console says "verified" this must stay in place — removing it un-verifies the site.',
+              },
+            },
+            {
+              name: 'bingSiteVerification',
+              type: 'text',
+              label: 'Bing Webmaster Tools verification token',
+              admin: {
+                description:
+                  'From bing.com/webmasters → Add site → XML meta tag option. Paste only the content value. Published as msvalidate.01.',
+              },
+            },
+          ],
+        },
+        {
+          id: 'tab-youtube',
+          admin: { condition: settingsTabVisible('youtube') },
           label: 'YouTube',
           description:
             'YouTube Data API v3 credentials for the Video Gallery block. The API key is only readable by logged-in admins — it is never exposed on the public API or in frontend JavaScript.',

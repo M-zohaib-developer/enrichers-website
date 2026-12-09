@@ -16,6 +16,7 @@ import {
   TITLE_SEPARATOR_FALLBACK,
 } from './utilities/siteTitle'
 import { can, hiddenWithout } from './access/permissions'
+import { enrichersMcpPlugin } from './mcp/plugin'
 
 import type { Page } from './payload-types'
 
@@ -97,6 +98,35 @@ export default buildConfig({
         '@/admin/components/PendingApprovalWidget#default',
         '@/components/BlocksOverview',
       ],
+      // Sidebar entry for the Super admin page; renders nothing for everyone else.
+      afterNavLinks: [
+        '@/admin/components/SuperAdminNavLink#default',
+        '@/admin/components/McpNavLink#default',
+      ],
+      views: {
+        /**
+         * /admin/super-admin — where a super admin hands out per-user access to
+         * the layout blocks and the Settings tabs.
+         *
+         * `exact` keeps this from swallowing any future /super-admin/* route.
+         */
+        superAdmin: {
+          Component: '@/admin/views/SuperAdmin#default',
+          exact: true,
+          path: '/super-admin',
+        },
+        /**
+         * /admin/mcp-connections — AI Integrations. Plain-language setup for
+         * connecting Claude, ChatGPT or Cursor, plus key creation and
+         * revocation. Open to any logged-in user: a key can only ever do what
+         * its owner can already do.
+         */
+        mcpConnections: {
+          Component: '@/admin/views/McpConnections#default',
+          exact: true,
+          path: '/mcp-connections',
+        },
+      },
     },
     livePreview: {
       breakpoints: [
@@ -157,6 +187,10 @@ export default buildConfig({
   email: dbSmtpAdapter,
   sharp,
   plugins: [
+    // MCP server at POST /api/mcp — see src/mcp/plugin.ts for what is and is
+    // not exposed, and src/collections/hooks/mcpWriteGuard.ts for the rule
+    // that keeps AI clients out of publishing.
+    enrichersMcpPlugin,
     seoPlugin({
       uploadsCollection: 'media',
       generateTitle,

@@ -1,9 +1,24 @@
 import type { CollectionConfig } from 'payload'
 
-import { can, deriveRole, hiddenWithout } from '@/access/permissions'
+import { APIError } from 'payload'
+
+import {
+  ADMIN_LEVEL_KEYS,
+  can,
+  deriveRole,
+  hiddenWithout,
+  isSuperAdmin,
+} from '@/access/permissions'
+import {
+  HIDE_SUPER_ADMIN_IN_ADMIN_UI,
+  hideSuperAdminsFromList,
+} from '@/access/superAdminVisibility'
 import {
   permissionsFieldRead,
   permissionsFieldUpdate,
+  superAdminFieldRead,
+  superAdminFieldUpdate,
+  usersDeleteAccess,
   usersReadAccess,
   usersUpdateAccess,
 } from '@/access/usersAccess'
@@ -13,6 +28,9 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: 'email',
     defaultColumns: ['email', 'updatedAt'],
+    // Keeps super admin rows out of the Users list. Flip the switch in
+    // src/access/superAdminVisibility.ts to show them again.
+    baseListFilter: hideSuperAdminsFromList,
     // Users without "Manage users" don't see the Users tab; their own account
     // page (avatar menu) is separate and stays reachable.
     hidden: hiddenWithout('manageUsers'),
@@ -25,10 +43,62 @@ export const Users: CollectionConfig = {
     create: can('manageUsers'),
     read: usersReadAccess,
     update: usersUpdateAccess,
-    delete: can('manageUsers'),
+    delete: usersDeleteAccess,
   },
   hooks: {
     beforeChange: [
+      /**
+       * Enforces the hierarchy: super admin → admin → editor.
+       *
+       * A super admin may grant anything. A plain "Manage users" admin may only
+       * create and edit editors, so any attempt to newly grant an admin-level
+       * capability (or Super admin itself) is rejected outright.
+       *
+       * Only NEWLY added grants are checked, not the ones already on the record
+       * — otherwise an admin changing their own password would be refused
+       *  because their own existing admin permissions came back in the payload.
+       */
+      ({ data, operation, originalDoc, req }) => {
+        // No request user means a trusted server-side call: a seed script, the
+        // make-super-admin bootstrap, or Payload's own create-first-user flow.
+        // An unauthenticated HTTP request cannot get here — `access.create`
+        // already requires "Manage users".
+        if (!req?.user) return data
+        if (isSuperAdmin(req.user as never)) return data
+
+        const submitted = (data?.permissions ?? {}) as Record<string, unknown>
+        const existing = (originalDoc?.permissions ?? {}) as Record<string, unknown>
+        const added = ADMIN_LEVEL_KEYS.filter(
+          (key) => submitted[key] === true && existing[key] !== true,
+        )
+
+        if (added.length) {
+          throw new APIError(
+            operation === 'create'
+              ? 'You can only create editor accounts. Ask a super admin to create an admin.'
+              : 'Only a super admin can grant these permissions: ' + added.join(', '),
+            403,
+          )
+        }
+        return data
+      },
+      /**
+       * Never let a save silently drop super admin.
+       *
+       * While the "Super admin" checkbox is hidden it is not part of the admin
+       * form, so a payload that carries `permissions` without that key must be
+       * read as "unchanged", not as "set it to false". Without this, editing a
+       * super admin's email would demote them — and since the checkbox is
+       * hidden, there would be no way to notice or to put it back except by
+       * running the script again.
+       */
+      ({ data, originalDoc }) => {
+        const previous = originalDoc?.permissions?.superAdmin
+        if (data?.permissions && data.permissions.superAdmin == null && previous != null) {
+          data.permissions.superAdmin = previous
+        }
+        return data
+      },
       // Users are permission-based; the legacy `role` is derived (hidden in
       // the UI) so old queries, the notification fan-out and pre-permissions
       // rows keep working. See src/access/permissions.ts.
@@ -65,6 +135,33 @@ export const Users: CollectionConfig = {
         create: permissionsFieldUpdate,
       },
       fields: [
+        {
+          name: 'superAdmin',
+          type: 'checkbox',
+          label: 'Super admin',
+          admin: {
+            description:
+              'Full control, including the Super admin page where block and Settings-tab access is handed out. A super admin can create admins; an admin can only create editors. Only a super admin can tick this box.',
+            /**
+             * Hidden outright while the switch in superAdminVisibility.ts is
+             * on. With it off, the control comes back but still only for a
+             * super admin — a plain admin never sees it either way, and the
+             * field access below is what actually stops them setting it.
+             *
+             * A failing condition preserves the stored value rather than
+             * clearing it (addFieldStatePromise copies `data[field.name]` into
+             * form state on the short-circuit path), so hiding this cannot
+             * demote anyone. The beforeChange hook re-asserts that anyway.
+             */
+            condition: (_data, _siblingData, { user }) =>
+              !HIDE_SUPER_ADMIN_IN_ADMIN_UI && isSuperAdmin(user as never),
+          },
+          access: {
+            read: superAdminFieldRead,
+            update: superAdminFieldUpdate,
+            create: superAdminFieldUpdate,
+          },
+        },
         {
           name: 'createPages',
           type: 'checkbox',
@@ -134,12 +231,46 @@ export const Users: CollectionConfig = {
         },
       ],
     },
+    /**
+     * Per-user visibility lists, both edited from the Super admin page
+     * (/admin/super-admin) rather than this form — a raw JSON textarea of 46
+     * block slugs is not something anyone should hand-edit.
+     *
+     * Stored as `json` on purpose. A `select` with `hasMany` would create a
+     * Postgres enum of every block slug, so adding or renaming a block would
+     * mean an enum migration every time. A jsonb column absorbs that for free.
+     *
+     * null / absent = every block is allowed. See the note in permissions.ts.
+     */
+    {
+      name: 'allowedBlocks',
+      type: 'json',
+      label: 'Blocks this user can use',
+      admin: { hidden: true },
+      access: {
+        read: superAdminFieldRead,
+        update: superAdminFieldUpdate,
+        create: superAdminFieldUpdate,
+      },
+    },
+    {
+      name: 'allowedSettingsTabs',
+      type: 'json',
+      label: 'Settings tabs this user can see',
+      admin: { hidden: true },
+      access: {
+        read: superAdminFieldRead,
+        update: superAdminFieldUpdate,
+        create: superAdminFieldUpdate,
+      },
+    },
     {
       name: 'role',
       type: 'select',
       required: true,
       defaultValue: 'editor',
       options: [
+        { label: 'Super admin', value: 'super-admin' },
         { label: 'Admin', value: 'admin' },
         { label: 'Editor', value: 'editor' },
       ],

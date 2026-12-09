@@ -1,5 +1,10 @@
 import type { Block, Field } from 'payload'
 
+import config from '@payload-config'
+import { headers as nextHeaders } from 'next/headers'
+import { getPayload } from 'payload'
+
+import { isBlockAllowed } from '@/access/permissions'
 import { Pages } from '@/collections/Pages'
 
 import { BlocksOverviewClient } from './Client'
@@ -28,7 +33,15 @@ const humanise = (slug: string): string =>
   slug.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase())
 
 const BlocksOverview = async () => {
-  const blocks = findLayoutBlocks(Pages.fields)
+  const payload = await getPayload({ config })
+  const headers = await nextHeaders()
+  const { user } = await payload.auth({ headers })
+
+  // Mirrors the block picker: the dashboard must not advertise a block the
+  // user is not allowed to add. An account with no list set sees all of them.
+  const blocks = findLayoutBlocks(Pages.fields).filter((block) =>
+    isBlockAllowed(user as never, block.slug),
+  )
 
   const items = blocks
     .map((block) => {

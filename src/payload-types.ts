@@ -64,6 +64,7 @@ export type SupportedTimezones =
 export interface Config {
   auth: {
     users: UserAuthOperations;
+    'payload-mcp-api-keys': PayloadMcpApiKeyAuthOperations;
   };
   blocks: {};
   collections: {
@@ -73,6 +74,7 @@ export interface Config {
     media: Media;
     forms: Form;
     'form-submissions': FormSubmission;
+    'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,6 +88,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
+    'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -109,13 +112,31 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User;
+  user: User | PayloadMcpApiKey;
   jobs: {
     tasks: unknown;
     workflows: unknown;
   };
 }
 export interface UserAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
+}
+export interface PayloadMcpApiKeyAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -263,6 +284,7 @@ export interface Page {
               }[]
             | null;
           quote?: string | null;
+          image?: (number | null) | Media;
           table?: {
             caption?: string | null;
             columns?:
@@ -1724,6 +1746,10 @@ export interface User {
    */
   permissions?: {
     /**
+     * Full control, including the Super admin page where block and Settings-tab access is handed out. A super admin can create admins; an admin can only create editors. Only a super admin can tick this box.
+     */
+    superAdmin?: boolean | null;
+    /**
      * Can add new pages (as drafts).
      */
     createPages?: boolean | null;
@@ -1761,7 +1787,25 @@ export interface User {
      */
     editSettings?: boolean | null;
   };
-  role: 'admin' | 'editor';
+  allowedBlocks?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  allowedSettingsTabs?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  role: 'super-admin' | 'admin' | 'editor';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -2092,6 +2136,99 @@ export interface FormSubmission {
   createdAt: string;
 }
 /**
+ * One key per person. A key can do exactly what its owner can do, minus publishing. Delete a row to revoke that connection immediately.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys".
+ */
+export interface PayloadMcpApiKey {
+  id: number;
+  /**
+   * The user that the API key is associated with.
+   */
+  user: number | User;
+  /**
+   * A useful label for the API key.
+   */
+  label?: string | null;
+  /**
+   * The purpose of the API key.
+   */
+  description?: string | null;
+  media?: {
+    /**
+     * Allow clients to find media.
+     */
+    find?: boolean | null;
+  };
+  pages?: {
+    /**
+     * Allow clients to find pages.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create pages.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update pages.
+     */
+    update?: boolean | null;
+  };
+  footer?: {
+    /**
+     * Allow clients to find footer global.
+     */
+    find?: boolean | null;
+  };
+  header?: {
+    /**
+     * Allow clients to find header global.
+     */
+    find?: boolean | null;
+  };
+  'payload-mcp-tool'?: {
+    /**
+     * List every layout block that can be used in a page. Returns the exact blockType slug and the human label for each. ALWAYS call this before building a page layout, and only use slugs returned here — any other blockType will be rejected.
+     */
+    listLayoutBlocks?: boolean | null;
+    /**
+     * Return the real field schema for one or more layout blocks: field names, types, which are required, select options and which collection an upload/relationship field points at. Use this to build valid layout JSON. Never guess field names.
+     */
+    getLayoutBlockSchema?: boolean | null;
+    /**
+     * Search Enrichers pages by title or slug and return a short summary of each: id, title, slug, review status and which blocks it uses. Prefer this over findPages when you only need to locate a page — it returns far less text. Use findPages to read full content.
+     */
+    findPagesSummary?: boolean | null;
+    /**
+     * Create a new Enrichers page as an UNPUBLISHED DRAFT. The layout must be built from blocks returned by listLayoutBlocks, using the field names from getLayoutBlockSchema. The page is never published and never approved — a human reviews it in the admin panel. Returns the admin link to the new draft. If you are missing real company facts or images, ask the user rather than inventing them.
+     */
+    createPageDraft?: boolean | null;
+    /**
+     * List Enrichers blog articles. Blog articles are pages whose slug starts with "blogs/" — there is no separate blogs collection in this project.
+     */
+    listBlogArticles?: boolean | null;
+    /**
+     * List pages that have no SEO meta title, no meta description or no meta image, so they can be filled in. Returns the page id and which parts are missing.
+     */
+    findPagesMissingSeo?: boolean | null;
+    /**
+     * Update only the SEO fields of a page: meta title, meta description and meta image. Nothing else on the page is touched. The meta image must be the id of an existing media item — use the media search tool to find one; images are never uploaded by this tool.
+     */
+    updatePageSeo?: boolean | null;
+    /**
+     * Read the safe, public parts of the Enrichers site settings: site title, site name, default meta description and WhatsApp button settings. Email, SMTP and API-key settings are never returned by this tool.
+     */
+    getSiteInfo?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  collection: 'payload-mcp-api-keys';
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -2138,12 +2275,21 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'form-submissions';
         value: number | FormSubmission;
+      } | null)
+    | ({
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
       } | null);
   globalSlug?: string | null;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'users';
+        value: number | User;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
+      };
   updatedAt: string;
   createdAt: string;
 }
@@ -2153,10 +2299,15 @@ export interface PayloadLockedDocument {
  */
 export interface PayloadPreference {
   id: number;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'users';
+        value: number | User;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
+      };
   key?: string | null;
   value?:
     | {
@@ -2287,6 +2438,7 @@ export interface PagesSelect<T extends boolean = true> {
                           id?: T;
                         };
                     quote?: T;
+                    image?: T;
                     table?:
                       | T
                       | {
@@ -3606,6 +3758,7 @@ export interface UsersSelect<T extends boolean = true> {
   permissions?:
     | T
     | {
+        superAdmin?: T;
         createPages?: T;
         editPages?: T;
         submitForApproval?: T;
@@ -3617,6 +3770,8 @@ export interface UsersSelect<T extends boolean = true> {
         manageUsers?: T;
         editSettings?: T;
       };
+  allowedBlocks?: T;
+  allowedSettingsTabs?: T;
   role?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3885,6 +4040,54 @@ export interface FormSubmissionsSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys_select".
+ */
+export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
+  user?: T;
+  label?: T;
+  description?: T;
+  media?:
+    | T
+    | {
+        find?: T;
+      };
+  pages?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  footer?:
+    | T
+    | {
+        find?: T;
+      };
+  header?:
+    | T
+    | {
+        find?: T;
+      };
+  'payload-mcp-tool'?:
+    | T
+    | {
+        listLayoutBlocks?: T;
+        getLayoutBlockSchema?: T;
+        findPagesSummary?: T;
+        createPageDraft?: T;
+        listBlogArticles?: T;
+        findPagesMissingSeo?: T;
+        updatePageSeo?: T;
+        getSiteInfo?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4265,6 +4468,22 @@ export interface SiteSetting {
    */
   organizationLogo?: (number | null) | Media;
   /**
+   * From analytics.google.com → Admin → Data streams → your web stream. Starts with "G-". Leave blank if GA4 is managed inside Google Tag Manager instead — setting both double-counts every visit.
+   */
+  gaMeasurementId?: string | null;
+  /**
+   * From tagmanager.google.com → Workspace, top-right of the page. Starts with "GTM-".
+   */
+  gtmId?: string | null;
+  /**
+   * From search.google.com/search-console → Add property → HTML tag. Paste only the content value, not the whole <meta> tag. Once Search Console says "verified" this must stay in place — removing it un-verifies the site.
+   */
+  googleSiteVerification?: string | null;
+  /**
+   * From bing.com/webmasters → Add site → XML meta tag option. Paste only the content value. Published as msvalidate.01.
+   */
+  bingSiteVerification?: string | null;
+  /**
    * Turn on once the API key below is filled in. Video Gallery blocks set to "Using YouTube API" will then auto-fetch all channel videos.
    */
   youtubeEnabled?: boolean | null;
@@ -4548,6 +4767,10 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   siteDescription?: T;
   favicon?: T;
   organizationLogo?: T;
+  gaMeasurementId?: T;
+  gtmId?: T;
+  googleSiteVerification?: T;
+  bingSiteVerification?: T;
   youtubeEnabled?: T;
   youtubeChannelId?: T;
   youtubeCacheMinutes?: T;

@@ -1,6 +1,13 @@
 import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+  /**
+   * `forms.notifications_to` is dropped with IF EXISTS for the same reason as
+   * the autosave drops in 20261203_070221: the column only ever existed in
+   * databases where schema push had created it, so a from-scratch
+   * `payload migrate` aborted here with
+   * `column "notifications_to" of relation "forms" does not exist`.
+   */
   await db.execute(sql`
    ALTER TABLE "pages" ADD COLUMN "meta_title" varchar;
   ALTER TABLE "pages" ADD COLUMN "meta_description" varchar;
@@ -23,7 +30,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_pages_v_version_meta_version_meta_image_idx" ON "_pages_v" USING btree ("version_meta_image_id");
   CREATE INDEX "site_settings_favicon_idx" ON "site_settings" USING btree ("favicon_id");
   CREATE INDEX "site_settings_organization_logo_idx" ON "site_settings" USING btree ("organization_logo_id");
-  ALTER TABLE "forms" DROP COLUMN "notifications_to";`)
+  ALTER TABLE "forms" DROP COLUMN IF EXISTS "notifications_to";`)
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {

@@ -10,6 +10,7 @@ import {
 import { HomeBlocks } from '@/blocks/home'
 import { revalidatePage, revalidatePageAfterDelete } from './hooks/revalidatePage'
 import { pagesReviewGuard } from './hooks/pagesReviewGuard'
+import { mcpWriteGuard } from './hooks/mcpWriteGuard'
 import { pagesReviewAfterChange } from './hooks/pagesReviewAfterChange'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
@@ -170,7 +171,10 @@ export const Pages: CollectionConfig = {
     maxPerDoc: 20,
   },
   hooks: {
-    beforeChange: [pagesReviewGuard],
+    // mcpWriteGuard runs first so pagesReviewGuard then sees values that are
+    // already pinned to draft. Order matters: swapping them would let a
+    // reviewer's API key publish before the MCP rule ever ran.
+    beforeChange: [mcpWriteGuard, pagesReviewGuard],
     afterChange: [revalidatePage, pagesReviewAfterChange],
     afterDelete: [revalidatePageAfterDelete],
   },
