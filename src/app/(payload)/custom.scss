@@ -772,6 +772,44 @@ $eig-line-soft: #e2ebf5;
     margin-bottom: var(--base);
   }
 
+  /* One group per kind of section — hero, form, image and text, … */
+  &__section + &__section {
+    border-top: 1px solid var(--theme-elevation-100);
+    margin-top: calc(var(--base) * 1.25);
+    padding-top: var(--base);
+  }
+
+  &__section-head {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__section-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  &__section-count {
+    background: var(--theme-elevation-100);
+    border-radius: 999px;
+    color: var(--theme-elevation-600);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 4px 8px;
+  }
+
+  &__section-note {
+    color: var(--theme-elevation-500);
+    font-size: 12px;
+    margin: 4px 0 calc(var(--base) / 2);
+  }
+
   &__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -779,6 +817,12 @@ $eig-line-soft: #e2ebf5;
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+
+  @media (max-width: 480px) {
+    &__grid {
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
   }
 
   &__card {
@@ -807,6 +851,281 @@ $eig-line-soft: #e2ebf5;
     font-weight: 600;
     line-height: 1.3;
     padding: calc(var(--base) / 2);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Media gallery — thumbnail strip above the Media list table.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.media-gallery {
+  margin-bottom: calc(var(--base) * 1.5);
+
+  &__head {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  &__count {
+    background: var(--theme-elevation-100);
+    border-radius: 999px;
+    color: var(--theme-elevation-600);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 4px 8px;
+    white-space: nowrap;
+  }
+
+  /* Pushed to the far end of the head row so it does not crowd the count. */
+  &__toggle {
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    font-size: 12px;
+    gap: 6px;
+    margin-left: auto;
+    user-select: none;
+  }
+
+  &__toggle-input {
+    accent-color: $eig-blue;
+    cursor: pointer;
+    height: 14px;
+    margin: 0;
+    width: 14px;
+  }
+
+  &__note {
+    color: var(--theme-elevation-500);
+    font-size: 12px;
+    margin: 4px 0 calc(var(--base) / 2);
+  }
+
+  /* Same geometry as .layout-blocks-field__grid — a media card and a block card
+     are the same object (picture, name underneath), so they line up and size
+     alike instead of each page inventing its own grid. */
+  &__grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Shell copied from .layout-blocks-field__card deliberately: white, 8px
+     radius, lifts on hover. The grey elevation-50 shell belongs to the super
+     admin permission cards, which are checkbox rows, not previews. */
+  &__card {
+    background: #ffffff;
+    border: 1.5px solid #e3e8ee;
+    border-radius: 8px;
+    overflow: hidden;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease,
+      transform 0.15s ease;
+
+    &:hover {
+      border-color: #1c95d0;
+      box-shadow: 0 4px 16px -4px rgba(10, 31, 61, 0.18);
+      transform: translateY(-2px);
+    }
+  }
+
+  &__link {
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-decoration: none;
+
+    /* The whole card is one link, so the ring goes here rather than on the
+       card — matches the block card's own focus treatment. */
+    &:focus-visible {
+      outline: 2px solid #1c95d0;
+      outline-offset: 2px;
+    }
+  }
+
+  /* Fixed frame so mixed portrait/landscape uploads still line up in a grid. */
+  &__frame {
+    align-items: center;
+    aspect-ratio: 4 / 3;
+    background: #ffffff;
+    border-bottom: 1px solid #e3e8ee;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  &__img {
+    display: block;
+    height: 100%;
+    object-fit: contain;
+    width: 100%;
+  }
+
+  &__doc {
+    background: var(--theme-elevation-100);
+    border-radius: 3px;
+    color: var(--theme-elevation-600);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 6px 10px;
+  }
+
+  /* Same 7px/10px as the block card's label strip. */
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 10px;
+  }
+
+  /* The description is the point of this view, so it gets the weight. Colour
+     matched to the block card's label rather than left to inherit. */
+  &__alt {
+    color: #0a1f3d;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  &__alt--missing {
+    color: #9a5b00;
+    font-weight: 500;
+    font-style: italic;
+  }
+
+  &__file,
+  &__dims {
+    color: var(--theme-elevation-500);
+    font-size: 11px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  /* Same phone rule as .layout-blocks-field__grid. At 375px this works out to
+     two columns anyway — 140 * 3 + 24 of gap overflows the available width —
+     so it reads the same as a hard 2-up but stays one rule across the admin. */
+  @media (max-width: 480px) {
+    &__grid {
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+  }
+}
+
+/* Driven by the "Show the list below" checkbox in the gallery head.
+   Scoped to `--media` so unticking it here cannot hide tables on any other
+   collection, and aimed at `__tables` only — the pager and "Per Page" live
+   outside that wrapper and have to stay, because they are what pages the
+   cards. */
+body.media-list-hidden .collection-list--media .collection-list__tables {
+  display: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Sidebar sections field on the Users form (NavItemsField).
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.nav-items-field {
+  margin-bottom: var(--base);
+
+  &__description {
+    color: var(--theme-elevation-500);
+    font-size: 12px;
+    margin: 0 0 8px;
+  }
+
+  &__actions {
+    margin-bottom: 8px;
+  }
+
+  &__action {
+    background: none;
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: 4px;
+    color: var(--theme-elevation-700);
+    cursor: pointer;
+    font-size: 11px;
+    padding: 4px 10px;
+
+    &:hover {
+      border-color: #1c95d0;
+      color: #1c95d0;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__row {
+    align-items: center;
+    border: 1px solid var(--theme-elevation-100);
+    border-radius: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  &__label {
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    gap: 8px;
+    padding: 9px 12px;
+  }
+
+  &__checkbox {
+    accent-color: $eig-blue;
+    cursor: pointer;
+    flex-shrink: 0;
+    height: 15px;
+    margin: 0;
+    width: 15px;
+  }
+
+  &__name {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* Ticking a box does not grant the capability behind it, so a row that
+     would still be hidden says so rather than looking effective. */
+  &__note {
+    color: #9a5b00;
+    font-size: 11px;
+    padding-right: 12px;
+    white-space: nowrap;
+  }
+
+  &__empty {
+    color: var(--theme-elevation-500);
+    font-size: 12px;
+    margin: 0;
   }
 }
 
@@ -902,6 +1221,56 @@ $eig-line-soft: #e2ebf5;
   font-size: 14px;
   padding: 24px 0;
   text-align: center;
+}
+
+/* ─── Section grouping in the picker ───────────────────────────────────────
+   Blocks are grouped by the kind of section they build (hero, form, image and
+   text, …) so 46 cards stop reading as one undifferentiated wall.
+   ───────────────────────────────────────────────────────────────────────── */
+.layout-blocks-field__section {
+  & + & {
+    border-top: 1px solid #e3e8ee;
+    margin-top: 28px;
+    padding-top: 20px;
+  }
+}
+
+.layout-blocks-field__section-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.layout-blocks-field__section-title {
+  color: #0a1f3d;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.layout-blocks-field__section-count {
+  background: #e3e8ee;
+  border-radius: 999px;
+  color: #3a4556;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 8px;
+}
+
+.layout-blocks-field__section-note {
+  color: #5e6b7d;
+  font-size: 12px;
+  margin: 4px 0 12px;
+}
+
+@media (max-width: 480px) {
+  .layout-blocks-field__grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
 }
 
 /* Card grid — responsive columns. */
@@ -1512,7 +1881,45 @@ $eig-line-soft: #e2ebf5;
     }
   }
 
-  /* ── block grid ── */
+  /* ── block grid, grouped by the kind of section each block builds ── */
+
+  &__section + &__section {
+    border-top: 1px solid var(--theme-elevation-100);
+    margin-top: calc(var(--base) * 1.25);
+    padding-top: var(--base);
+  }
+
+  &__section-head {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__section-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  &__section-count {
+    background: var(--theme-elevation-100);
+    border-radius: 999px;
+    color: var(--theme-elevation-600);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 4px 8px;
+    white-space: nowrap;
+  }
+
+  &__section-note {
+    color: var(--theme-elevation-500);
+    font-size: 12px;
+    margin: 4px 0 calc(var(--base) / 2);
+  }
 
   &__grid {
     display: grid;
@@ -1601,12 +2008,26 @@ $eig-line-soft: #e2ebf5;
   }
 
   &__tab-row {
+    align-items: center;
     border: 1px solid var(--theme-elevation-100);
     border-radius: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
 
     .super-admin__card-label {
       padding: 10px 12px;
     }
+  }
+
+  /* Which permission a sidebar entry still needs — the tick alone is not a
+     grant, so saying so next to the box stops it reading as one. */
+  &__nav-gate {
+    color: var(--theme-elevation-500);
+    font-size: 11px;
+    padding-right: 12px;
+    white-space: nowrap;
   }
 
   /* ── save bar ── */

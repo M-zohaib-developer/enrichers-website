@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
-import { can, hiddenWithout } from '@/access/permissions'
+import { can, hiddenWithoutNav } from '@/access/permissions'
 import { link } from '@/fields/link'
 import { FALLBACK_NAV } from './defaults'
 import { revalidateHeader } from './hooks/revalidateHeader'
@@ -31,7 +31,7 @@ export const Header: GlobalConfig = {
     update: can('editHeaderFooter'),
   },
   admin: {
-    hidden: hiddenWithout('editHeaderFooter'),
+    hidden: hiddenWithoutNav('header', 'editHeaderFooter'),
   },
   fields: [
     {

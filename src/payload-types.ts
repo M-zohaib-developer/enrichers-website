@@ -1805,6 +1805,18 @@ export interface User {
     | number
     | boolean
     | null;
+  /**
+   * Untick a section to hide it from this user. This can only take things away — a section still needs the matching permission above to appear at all.
+   */
+  allowedNavItems?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   role: 'super-admin' | 'admin' | 'editor';
   updatedAt: string;
   createdAt: string;
@@ -2136,7 +2148,7 @@ export interface FormSubmission {
   createdAt: string;
 }
 /**
- * One key per person. A key can do exactly what its owner can do, minus publishing. Delete a row to revoke that connection immediately.
+ * One key per person. A key can do exactly what its owner can do, minus publishing. You only ever see your own keys here. Delete a row to revoke that connection immediately.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-mcp-api-keys".
@@ -2205,6 +2217,10 @@ export interface PayloadMcpApiKey {
      */
     createPageDraft?: boolean | null;
     /**
+     * Get the link that shows a page exactly as a visitor would see it, including unsaved draft content. Give this link to the user after you create or change a page so they can check the design. Opening it requires an admin login, which is intentional.
+     */
+    getPagePreviewLink?: boolean | null;
+    /**
      * List Enrichers blog articles. Blog articles are pages whose slug starts with "blogs/" — there is no separate blogs collection in this project.
      */
     listBlogArticles?: boolean | null;
@@ -2216,6 +2232,14 @@ export interface PayloadMcpApiKey {
      * Update only the SEO fields of a page: meta title, meta description and meta image. Nothing else on the page is touched. The meta image must be the id of an existing media item — use the media search tool to find one; images are never uploaded by this tool.
      */
     updatePageSeo?: boolean | null;
+    /**
+     * Add an image to the Enrichers media library and get back its id, which you then put in a block's image field or in updatePageSeo. Pass EITHER sourceUrl (an https link to the image) OR base64 (the raw image bytes, base64 encoded) — not both. Accepted: JPEG, PNG, WebP, AVIF, GIF, up to 8 MB. SVG is refused. Always search the library with the media find tool first; do not upload a copy of an image that is already there, and never upload a picture of a real person, a licence or a certificate without the user telling you to.
+     */
+    uploadImage?: boolean | null;
+    /**
+     * List the forms that already exist in the Forms collection, with the fields each one asks for. Blocks with a "form" field (consultationQualifier, consultationShowcase) need the id of one of these. ALWAYS pick an existing form — forms cannot be created over this connection, and a block without a valid form id will not save.
+     */
+    listForms?: boolean | null;
     /**
      * Read the safe, public parts of the Enrichers site settings: site title, site name, default meta description and WhatsApp button settings. Email, SMTP and API-key settings are never returned by this tool.
      */
@@ -3772,6 +3796,7 @@ export interface UsersSelect<T extends boolean = true> {
       };
   allowedBlocks?: T;
   allowedSettingsTabs?: T;
+  allowedNavItems?: T;
   role?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -4078,9 +4103,12 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
         getLayoutBlockSchema?: T;
         findPagesSummary?: T;
         createPageDraft?: T;
+        getPagePreviewLink?: T;
         listBlogArticles?: T;
         findPagesMissingSeo?: T;
         updatePageSeo?: T;
+        uploadImage?: T;
+        listForms?: T;
         getSiteInfo?: T;
       };
   updatedAt?: T;

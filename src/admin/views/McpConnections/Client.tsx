@@ -394,9 +394,11 @@ export const McpConnectionsClient: React.FC<Props> = ({
           ))}
         </ul>
         <p className="mcp__p">
-          It can also read pages and media, and read the header and footer. It{' '}
-          <strong>cannot</strong> publish, approve, delete, upload files, read user accounts, or
-          read the email/SMTP and API-key settings.
+          It can also read pages and media, and read the header and footer. Images it adds go
+          into the media library as ordinary uploads — JPEG, PNG, WebP, AVIF or GIF, up to 8 MB,
+          no SVG. It <strong>cannot</strong> publish, approve, delete anything, edit a page that
+          is already live, build or change a form, see who receives form notifications, read user
+          accounts, or read the email/SMTP and API-key settings.
         </p>
       </section>
     </div>

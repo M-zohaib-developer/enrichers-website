@@ -4,14 +4,18 @@ import type { BlockInstance, BlockPreviewContent } from '@/utilities/getBlockPre
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { groupBlocksBySection } from '@/blocks/categories'
 import { BlockPreview } from '@/fields/blockPreviews'
 import { FullscreenPreviewModal } from '@/fields/blockPreviews/FullscreenPreviewModal'
 
 type BlockItem = { label: string; slug: string }
 type TabItem = { id: string; label: string }
 
+type NavItem = { gate: null | string; id: string; label: string }
+
 type UserRow = {
   allowedBlocks: null | string[]
+  allowedNavItems: null | string[]
   allowedSettingsTabs: null | string[]
   email: string
   id: number | string
@@ -22,6 +26,7 @@ type UserRow = {
 
 type Props = {
   blocks: BlockItem[]
+  navItems: NavItem[]
   settingsTabs: TabItem[]
   users: UserRow[]
 }
@@ -42,27 +47,28 @@ const ROLE_LABEL: Record<string, string> = {
 const isTicked = (list: null | string[], id: string): boolean =>
   list === null || list.includes(id)
 
-export const SuperAdminClient: React.FC<Props> = ({ blocks, settingsTabs, users }) => {
+export const SuperAdminClient: React.FC<Props> = ({ blocks, navItems, settingsTabs, users }) => {
   const allBlockSlugs = useMemo(() => blocks.map((b) => b.slug), [blocks])
   const allTabIds = useMemo(() => settingsTabs.map((t) => t.id), [settingsTabs])
+  const allNavIds = useMemo(() => navItems.map((n) => n.id), [navItems])
 
   // Default to the first account that is not a super admin — super admins
   // always see everything, so there is nothing to configure on them.
   const [selectedId, setSelectedId] = useState<null | number | string>(
     () => users.find((u) => !u.isSuperAdmin)?.id ?? users[0]?.id ?? null,
   )
-  const [pane, setPane] = useState<'blocks' | 'settings'>('blocks')
+  const [pane, setPane] = useState<'blocks' | 'nav' | 'settings'>('blocks')
   const [search, setSearch] = useState('')
 
   // Working copy of every user's two lists, keyed by user id. Edits stay local
   // until Save, so switching accounts mid-edit does not lose anything.
   const [draft, setDraft] = useState<
-    Record<string, { blocks: null | string[]; tabs: null | string[] }>
+    Record<string, { blocks: null | string[]; nav: null | string[]; tabs: null | string[] }>
   >(() =>
     Object.fromEntries(
       users.map((u) => [
         String(u.id),
-        { blocks: u.allowedBlocks, tabs: u.allowedSettingsTabs },
+        { blocks: u.allowedBlocks, nav: u.allowedNavItems, tabs: u.allowedSettingsTabs },
       ]),
     ),
   )
@@ -93,10 +99,10 @@ export const SuperAdminClient: React.FC<Props> = ({ blocks, settingsTabs, users 
 
   const selected = users.find((u) => u.id === selectedId) ?? null
   const key = selected ? String(selected.id) : ''
-  const current = draft[key] ?? { blocks: null, tabs: null }
+  const current = draft[key] ?? { blocks: null, nav: null, tabs: null }
 
   const setLists = useCallback(
-    (next: Partial<{ blocks: null | string[]; tabs: null | string[] }>) => {
+    (next: Partial<{ blocks: null | string[]; nav: null | string[]; tabs: null | string[] }>) => {
       if (!key) return
       setDraft((prev) => ({ ...prev, [key]: { ...prev[key], ...next } }))
       setDirty((prev) => ({ ...prev, [key]: true }))
@@ -107,13 +113,14 @@ export const SuperAdminClient: React.FC<Props> = ({ blocks, settingsTabs, users 
 
   /** Toggling an "everything" list materialises it first, then removes the one. */
   const toggle = useCallback(
-    (which: 'blocks' | 'tabs', id: string) => {
-      const all = which === 'blocks' ? allBlockSlugs : allTabIds
+    (which: 'blocks' | 'nav' | 'tabs', id: string) => {
+      const all =
+        which === 'blocks' ? allBlockSlugs : which === 'nav' ? allNavIds : allTabIds
       const list = current[which] === null ? all : (current[which] as string[])
       const next = list.includes(id) ? list.filter((v) => v !== id) : [...list, id]
       setLists({ [which]: next })
     },
-    [allBlockSlugs, allTabIds, current, setLists],
+    [allBlockSlugs, allNavIds, allTabIds, current, setLists],
   )
 
   const save = useCallback(async () => {
@@ -124,6 +131,7 @@ export const SuperAdminClient: React.FC<Props> = ({ blocks, settingsTabs, users 
       const res = await fetch(`/api/users/${selected.id}`, {
         body: JSON.stringify({
           allowedBlocks: current.blocks,
+          allowedNavItems: current.nav,
           allowedSettingsTabs: current.tabs,
         }),
         credentials: 'same-origin',
@@ -151,8 +159,12 @@ export const SuperAdminClient: React.FC<Props> = ({ blocks, settingsTabs, users 
     )
   }, [blocks, search])
 
+  // Same sections as the dashboard overview and the Add Layout picker.
+  const blockGroups = useMemo(() => groupBlocksBySection(visibleBlocks), [visibleBlocks])
+
   const blockCount = current.blocks === null ? blocks.length : current.blocks.length
   const tabCount = current.tabs === null ? settingsTabs.length : current.tabs.length
+  const navCount = current.nav === null ? navItems.length : current.nav.length
   const locked = !selected || selected.isSuperAdmin
 
   return (
@@ -206,13 +218,14 @@ export const SuperAdminClient: React.FC<Props> = ({ blocks, settingsTabs, users 
                   <h2 className={`${baseClass}__sub`}>{selected.email}</h2>
                   {selected.isSuperAdmin ? (
                     <p className={`${baseClass}__note`}>
-                      Super admins always see every block and every Settings tab, so there is
-                      nothing to restrict here.
+                      Super admins always see every block, every Settings tab and every sidebar
+                      section, so there is nothing to restrict here.
                     </p>
                   ) : (
                     <p className={`${baseClass}__note`}>
                       {blockCount} of {blocks.length} blocks &middot; {tabCount} of{' '}
-                      {settingsTabs.length} Settings tabs
+                      {settingsTabs.length} Settings tabs &middot; {navCount} of {navItems.length}{' '}
+                      sidebar sections
                       {current.blocks === null && ' — currently following every new block'}
                     </p>
                   )}
@@ -236,6 +249,15 @@ export const SuperAdminClient: React.FC<Props> = ({ blocks, settingsTabs, users 
                     type="button"
                   >
                     Settings tabs
+                  </button>
+                  <button
+                    aria-selected={pane === 'nav'}
+                    className={`${baseClass}__tab${pane === 'nav' ? ` ${baseClass}__tab--active` : ''}`}
+                    onClick={() => setPane('nav')}
+                    role="tab"
+                    type="button"
+                  >
+                    Sidebar
                   </button>
                 </nav>
               </div>
@@ -281,58 +303,71 @@ export const SuperAdminClient: React.FC<Props> = ({ blocks, settingsTabs, users 
                     </div>
                   </div>
 
-                  <ul className={`${baseClass}__grid`}>
-                    {visibleBlocks.map((block) => {
-                      const checked = isTicked(current.blocks, block.slug)
-                      return (
-                        <li className={`${baseClass}__card`} key={block.slug}>
-                          <label className={`${baseClass}__card-label`}>
-                            <input
-                              checked={checked}
-                              className={`${baseClass}__checkbox`}
-                              disabled={locked}
-                              onChange={() => toggle('blocks', block.slug)}
-                              type="checkbox"
-                            />
-                            <span className={`${baseClass}__card-name`}>{block.label}</span>
-                          </label>
+                  {blockGroups.map((group) => (
+                    <section className={`${baseClass}__section`} key={group.id}>
+                      <div className={`${baseClass}__section-head`}>
+                        <h3 className={`${baseClass}__section-title`}>{group.label}</h3>
+                        <span className={`${baseClass}__section-count`}>
+                          {group.items.filter((b) => isTicked(current.blocks, b.slug)).length} of{' '}
+                          {group.items.length} ticked
+                        </span>
+                      </div>
+                      <p className={`${baseClass}__section-note`}>{group.description}</p>
 
-                          <div
-                            className={`${baseClass}__preview${checked ? '' : ` ${baseClass}__preview--off`}`}
-                          >
-                            <BlockPreview content={content[block.slug]} type={block.slug} />
-                          </div>
+                      <ul className={`${baseClass}__grid`}>
+                        {group.items.map((block) => {
+                          const checked = isTicked(current.blocks, block.slug)
+                          return (
+                            <li className={`${baseClass}__card`} key={block.slug}>
+                              <label className={`${baseClass}__card-label`}>
+                                <input
+                                  checked={checked}
+                                  className={`${baseClass}__checkbox`}
+                                  disabled={locked}
+                                  onChange={() => toggle('blocks', block.slug)}
+                                  type="checkbox"
+                                />
+                                <span className={`${baseClass}__card-name`}>{block.label}</span>
+                              </label>
 
-                          {/* Same eye icon as the Add Layout picker — opens the
-                              real block in an iframe. */}
-                          <button
-                            aria-label={`Preview ${block.label}`}
-                            className={`${baseClass}__eye`}
-                            onClick={() =>
-                              setPreviewBlock({ label: block.label, slug: block.slug })
-                            }
-                            title={`Preview ${block.label}`}
-                            type="button"
-                          >
-                            <svg
-                              aria-hidden="true"
-                              fill="none"
-                              height="14"
-                              stroke="currentColor"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth="1.75"
-                              viewBox="0 0 24 24"
-                              width="14"
-                            >
-                              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                              <circle cx="12" cy="12" r="3" />
-                            </svg>
-                          </button>
-                        </li>
-                      )
-                    })}
-                  </ul>
+                              <div
+                                className={`${baseClass}__preview${checked ? '' : ` ${baseClass}__preview--off`}`}
+                              >
+                                <BlockPreview content={content[block.slug]} type={block.slug} />
+                              </div>
+
+                              {/* Same eye icon as the Add Layout picker — opens the
+                                  real block in an iframe. */}
+                              <button
+                                aria-label={`Preview ${block.label}`}
+                                className={`${baseClass}__eye`}
+                                onClick={() =>
+                                  setPreviewBlock({ label: block.label, slug: block.slug })
+                                }
+                                title={`Preview ${block.label}`}
+                                type="button"
+                              >
+                                <svg
+                                  aria-hidden="true"
+                                  fill="none"
+                                  height="14"
+                                  stroke="currentColor"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth="1.75"
+                                  viewBox="0 0 24 24"
+                                  width="14"
+                                >
+                                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                  <circle cx="12" cy="12" r="3" />
+                                </svg>
+                              </button>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    </section>
+                  ))}
                   {visibleBlocks.length === 0 && (
                     <p className={`${baseClass}__empty`}>No blocks match &ldquo;{search}&rdquo;.</p>
                   )}
@@ -356,6 +391,36 @@ export const SuperAdminClient: React.FC<Props> = ({ blocks, settingsTabs, users 
                     </li>
                   ))}
                 </ul>
+              )}
+
+              {pane === 'nav' && (
+                <>
+                  <p className={`${baseClass}__section-note`}>
+                    Untick a section to take it out of this user&rsquo;s sidebar. This can only
+                    take things away &mdash; a section marked{' '}
+                    <em>needs &ldquo;&hellip;&rdquo;</em> still has to have that permission ticked
+                    on the user before it shows at all.
+                  </p>
+                  <ul className={`${baseClass}__tab-list`}>
+                    {navItems.map((item) => (
+                      <li className={`${baseClass}__tab-row`} key={item.id}>
+                        <label className={`${baseClass}__card-label`}>
+                          <input
+                            checked={isTicked(current.nav, item.id)}
+                            className={`${baseClass}__checkbox`}
+                            disabled={locked}
+                            onChange={() => toggle('nav', item.id)}
+                            type="checkbox"
+                          />
+                          <span className={`${baseClass}__card-name`}>{item.label}</span>
+                        </label>
+                        <span className={`${baseClass}__nav-gate`}>
+                          {item.gate ? `needs "${item.gate}"` : 'no permission needed'}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
               )}
             </>
           )}

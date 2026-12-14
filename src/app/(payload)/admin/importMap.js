@@ -33,6 +33,8 @@ import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { default as default_ade4c1ddd9340c8bc129946489f16329 } from '@/admin/components/ReviewControls'
 import { default as default_4d086557e1341adb82bbbac559eefdbc } from '@/components/admin/BlogArticlesList'
+import { default as default_4d1570aad892dee398f0895a34958574 } from '@/components/admin/NavItemsField'
+import { default as default_8bc4eb008414519e838b7b8bf9d88fc2 } from '@/components/MediaGallery'
 import { RowLabel as RowLabel_ec255a65fa6fa8d1faeb09cf35284224 } from '@/Header/RowLabel'
 import { RowLabel as RowLabel_1f6ff6ff633e3695d348f4f3c58f1466 } from '@/Footer/RowLabel'
 import { YouTubeHelp as YouTubeHelp_36ca1b95878981178bc5dc273d81c48d } from '@/components/admin/YouTubeHelp'
@@ -86,6 +88,8 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@/admin/components/ReviewControls#default": default_ade4c1ddd9340c8bc129946489f16329,
   "@/components/admin/BlogArticlesList#default": default_4d086557e1341adb82bbbac559eefdbc,
+  "@/components/admin/NavItemsField#default": default_4d1570aad892dee398f0895a34958574,
+  "@/components/MediaGallery#default": default_8bc4eb008414519e838b7b8bf9d88fc2,
   "@/Header/RowLabel#RowLabel": RowLabel_ec255a65fa6fa8d1faeb09cf35284224,
   "@/Footer/RowLabel#RowLabel": RowLabel_1f6ff6ff633e3695d348f4f3c58f1466,
   "@/components/admin/YouTubeHelp#YouTubeHelp": YouTubeHelp_36ca1b95878981178bc5dc273d81c48d,

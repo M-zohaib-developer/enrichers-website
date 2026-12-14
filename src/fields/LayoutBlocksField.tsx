@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 
 import { isBlockAllowed } from '@/access/permissions'
+import { groupBlocksBySection } from '@/blocks/categories'
 
 import type { BlockShape } from './blockPreviews'
 
@@ -139,6 +140,9 @@ export const LayoutBlocksField: BlocksFieldClientComponent = (props) => {
     )
   }, [blocks, search])
 
+  // Same sections as the dashboard overview, so the two surfaces read alike.
+  const groups = useMemo(() => groupBlocksBySection(filtered), [filtered])
+
   const onSelect = useCallback(
     (blockType: string) => {
       addFieldRow({ blockType, path, schemaPath: schemaPath as string })
@@ -182,55 +186,65 @@ export const LayoutBlocksField: BlocksFieldClientComponent = (props) => {
         {filtered.length === 0 ? (
           <p className="layout-blocks-field__empty">No blocks match "{search}".</p>
         ) : (
-          <ul className="layout-blocks-field__grid">
-            {filtered.map((block) => {
-              const label = getLabel(block)
-              const blockInstances = instances[block.slug] ?? []
-              return (
-                <li key={block.slug}>
-                  <div className="layout-blocks-field__card-wrap">
-                    <button
-                      className="layout-blocks-field__card"
-                      onClick={() => onSelect(block.slug)}
-                      title={`Add ${label}`}
-                      type="button"
-                    >
-                      <span className="layout-blocks-field__preview">
-                        <BlockPreview
-                          content={content[block.slug]}
-                          shape={getShape(block)}
-                          type={block.slug}
-                        />
-                      </span>
-                      <span className="layout-blocks-field__label">{label}</span>
-                    </button>
+          groups.map((group) => (
+            <section className="layout-blocks-field__section" key={group.id}>
+              <div className="layout-blocks-field__section-head">
+                <h3 className="layout-blocks-field__section-title">{group.label}</h3>
+                <span className="layout-blocks-field__section-count">{group.items.length}</span>
+              </div>
+              <p className="layout-blocks-field__section-note">{group.description}</p>
 
-                    {/* Eye icon — opens fullscreen preview without inserting */}
-                    <button
-                      aria-label={`Preview ${label}`}
-                      className="layout-blocks-field__eye"
-                      onClick={(e) => openPreview(e, block.slug, label)}
-                      title={`Preview ${label}`}
-                      type="button"
-                    >
-                      <svg aria-hidden="true" fill="none" height="14" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" viewBox="0 0 24 24" width="14">
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                        <circle cx="12" cy="12" r="3" />
-                      </svg>
-                    </button>
+              <ul className="layout-blocks-field__grid">
+                {group.items.map((block) => {
+                  const label = getLabel(block)
+                  const blockInstances = instances[block.slug] ?? []
+                  return (
+                    <li key={block.slug}>
+                      <div className="layout-blocks-field__card-wrap">
+                        <button
+                          className="layout-blocks-field__card"
+                          onClick={() => onSelect(block.slug)}
+                          title={`Add ${label}`}
+                          type="button"
+                        >
+                          <span className="layout-blocks-field__preview">
+                            <BlockPreview
+                              content={content[block.slug]}
+                              shape={getShape(block)}
+                              type={block.slug}
+                            />
+                          </span>
+                          <span className="layout-blocks-field__label">{label}</span>
+                        </button>
 
-                    {/* Used/unused badge */}
-                    <span
-                      className={`layout-blocks-field__badge${blockInstances.length > 0 ? ' layout-blocks-field__badge--used' : ''}`}
-                      title={blockInstances.length > 0 ? `Used on ${blockInstances.length} page(s)` : 'Not yet used'}
-                    >
-                      {blockInstances.length > 0 ? blockInstances.length : '·'}
-                    </span>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
+                        {/* Eye icon — opens fullscreen preview without inserting */}
+                        <button
+                          aria-label={`Preview ${label}`}
+                          className="layout-blocks-field__eye"
+                          onClick={(e) => openPreview(e, block.slug, label)}
+                          title={`Preview ${label}`}
+                          type="button"
+                        >
+                          <svg aria-hidden="true" fill="none" height="14" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" viewBox="0 0 24 24" width="14">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
+                        </button>
+
+                        {/* Used/unused badge */}
+                        <span
+                          className={`layout-blocks-field__badge${blockInstances.length > 0 ? ' layout-blocks-field__badge--used' : ''}`}
+                          title={blockInstances.length > 0 ? `Used on ${blockInstances.length} page(s)` : 'Not yet used'}
+                        >
+                          {blockInstances.length > 0 ? blockInstances.length : '·'}
+                        </span>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          ))
         )}
       </Drawer>
 

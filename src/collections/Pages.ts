@@ -14,7 +14,7 @@ import { mcpWriteGuard } from './hooks/mcpWriteGuard'
 import { pagesReviewAfterChange } from './hooks/pagesReviewAfterChange'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
-import { can, canField, hasAnyPagePermission } from '@/access/permissions'
+import { can, canField, hasAnyPagePermission, isNavItemAllowed } from '@/access/permissions'
 import { pagesUpdateAccess } from '@/access/pagesUpdateAccess'
 
 export const Pages: CollectionConfig = {
@@ -28,9 +28,11 @@ export const Pages: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', 'reviewStatus', 'updatedAt'],
-    // Tab visibility follows the user's page permissions; the access rules
-    // above are what actually enforce it.
-    hidden: ({ user }) => !hasAnyPagePermission(user as any),
+    // Tab visibility follows the user's page permissions, and a super admin can
+    // additionally take the entry away per account from the Super admin page.
+    // The access rules above are what actually enforce any of it.
+    hidden: ({ user }) =>
+      !hasAnyPagePermission(user as any) || !isNavItemAllowed(user as any, 'pages'),
     components: {
       edit: {
         beforeDocumentControls: ['@/admin/components/ReviewControls#default'],

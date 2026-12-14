@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { can, hiddenWithout } from '@/access/permissions'
+import { can, hiddenWithoutNav } from '@/access/permissions'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -12,8 +12,31 @@ export const Media: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'alt',
+    // The gallery strip sits above Payload's list table, so you can see which
+    // picture is which instead of reading filenames. It renders the same page
+    // of results the table does — Payload passes it in as `data` — so search,
+    // filters, sort, "Per Page" and the pager drive both halves at once.
+    components: {
+      beforeListTable: ['@/components/MediaGallery'],
+    },
+    // `filename` first on purpose: on an upload collection Payload renders that
+    // cell as a thumbnail plus the name, so the table shows the picture too.
+    // `url` is deliberately left out — it is the address Payload writes down
+    // after storing the file, not something an editor ever types, so as a column
+    // it only reads as a stray link. It is still available from the Columns
+    // picker for anyone who needs to copy it.
+    defaultColumns: ['filename', 'alt', 'updatedAt'],
     description: 'Images used in blocks, and PDF documents such as licences and disclosures.',
-    hidden: hiddenWithout('manageMedia'),
+    hidden: hiddenWithoutNav('media', 'manageMedia'),
+    // Browsing pictures is not browsing rows: 10 thumbnails is barely a screen,
+    // and the gallery renders whatever this limit returns. 48 fills the grid
+    // without pulling the whole library. The larger steps are here so someone
+    // hunting for one image can widen it; Payload's default list of options
+    // tops out too low to be useful for a 156-file library.
+    pagination: {
+      defaultLimit: 48,
+      limits: [12, 24, 48, 96, 150],
+    },
   },
   fields: [
     {
