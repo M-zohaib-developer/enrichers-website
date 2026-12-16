@@ -4,7 +4,7 @@ import type { BlockData } from './shared'
 
 export function ArticleList({ data }: { data: BlockData }) {
   return (
-    <section id={data.sectionId || 'articles'} aria-labelledby={`${data.sectionId || 'articles'}-h`} className="theme-sunken border-t border-border-subtle py-12 lg:py-14">
+    <section id={data.sectionId || 'articles'} aria-labelledby={`${data.sectionId || 'articles'}-h`} className="theme-sunken border-t border-border-subtle py-8 lg:py-10">
       <div className="container-x">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 id={`${data.sectionId || 'articles'}-h`} className="font-display text-h3 font-normal tracking-[-0.015em] text-text">{data.heading}</h2>

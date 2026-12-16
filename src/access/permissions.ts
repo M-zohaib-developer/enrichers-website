@@ -101,6 +101,7 @@ const ROLE_DEFAULTS: Record<'admin' | 'editor', Record<PermissionKey, boolean>> 
  */
 type AnyUser = {
   allowedBlocks?: unknown
+  allowedNavItems?: unknown
   allowedSettingsTabs?: unknown
   id?: number | string
   role?: string | null
@@ -128,8 +129,7 @@ export const hasPermission = (user: AnyUser | undefined, key: PermissionKey): bo
   if (!user) return false
   if (isSuperAdmin(user)) return true
   const perms = user.permissions
-  const hasExplicit =
-    perms != null && PERMISSION_KEYS.some((k) => typeof perms[k] === 'boolean')
+  const hasExplicit = perms != null && PERMISSION_KEYS.some((k) => typeof perms[k] === 'boolean')
   if (hasExplicit) return perms?.[key] === true
   const role = user.role === 'admin' ? 'admin' : 'editor'
   return ROLE_DEFAULTS[role][key]
@@ -157,8 +157,7 @@ export const deriveRole = (
 export const isSuperAdminAccess: Access = ({ req }) => isSuperAdmin(req?.user as AnyUser)
 
 /** Field-level variant of `isSuperAdminAccess`. */
-export const isSuperAdminFieldAccess: FieldAccess = ({ req }) =>
-  isSuperAdmin(req?.user as AnyUser)
+export const isSuperAdminFieldAccess: FieldAccess = ({ req }) => isSuperAdmin(req?.user as AnyUser)
 
 /** Collection-level access: true when the request user has the capability. */
 export const can =
@@ -184,9 +183,9 @@ export const hiddenWithout =
 
 /** Any page-related capability — gates the Pages and Blog Articles tabs. */
 export const hasAnyPagePermission = (user: AnyUser | undefined): boolean =>
-  (['createPages', 'editPages', 'submitForApproval', 'approvePublish', 'deletePages'] as const).some(
-    (key) => hasPermission(user, key),
-  )
+  (
+    ['createPages', 'editPages', 'submitForApproval', 'approvePublish', 'deletePages'] as const
+  ).some((key) => hasPermission(user, key))
 
 /* ------------------------------------------------------------------------- *
  * Per-user visibility: which blocks and which Settings tabs a user may see.
@@ -226,6 +225,108 @@ export const isBlockAllowed = (user: AnyUser | undefined, slug: string): boolean
   const list = allowedBlockList(user)
   return list === null || list.includes(slug)
 }
+
+/**
+ * `admin.condition` for a permission checkbox on the Users form.
+ *
+ * You can only hand out what you hold. An admin who was never given "Forms"
+ * does not see a "Forms" box to tick, so they cannot create someone with more
+ * access than themselves — the account they create is always a subset of their
+ * own. A super admin sees every box.
+ *
+ * This is the visible half of the rule; the beforeChange hook in Users.ts is
+ * the half that actually enforces it, because hiding a field does not stop a
+ * hand-written request from setting it.
+ */
+export const permissionVisible =
+  (key: PermissionKey) =>
+  (_data: unknown, _siblingData: unknown, { user }: { user?: unknown }): boolean =>
+    isSuperAdmin(user as AnyUser) || hasPermission(user as AnyUser, key)
+
+/**
+ * The permission keys `actor` is allowed to grant to someone else.
+ * A super admin may grant all of them.
+ */
+export const grantableKeys = (actor: AnyUser | undefined): PermissionKey[] => {
+  if (isSuperAdmin(actor)) return [...PERMISSION_KEYS]
+  // Super admin is never grantable by a non-super-admin, even if some legacy
+  // row somehow reports it true without `isSuperAdmin` agreeing.
+  return PERMISSION_KEYS.filter((key) => key !== 'superAdmin' && hasPermission(actor, key))
+}
+
+/* ------------------------------------------------------------------------- *
+ * Sidebar visibility.
+ *
+ * Every entry in the admin sidebar already has a capability behind it — Media
+ * needs `manageMedia`, Users needs `manageUsers`, and so on. This list narrows
+ * that further per account: a super admin can take an entry away from someone
+ * who would otherwise qualify for it.
+ *
+ * It can only ever REMOVE. Ticking "Media" for a user who has no `manageMedia`
+ * does not show them Media, because the capability is still the gate. A list
+ * that could widen access would be a second, competing permission system, and
+ * the sidebar would start showing people screens they are not allowed to use.
+ *
+ * `mcpConnections` is the reason this exists as its own list rather than more
+ * permission checkboxes: that page is a custom admin view with no collection
+ * behind it, so there was no capability to switch off.
+ * ------------------------------------------------------------------------- */
+
+/**
+ * `permission: null` means the entry has no capability gate of its own, so the
+ * sidebar list is the only thing controlling it.
+ */
+export const NAV_ITEMS = [
+  // Pages and Blog Articles answer to `hasAnyPagePermission`, which is five
+  // capabilities rather than one, so their `permission` stays null and the
+  // collection's own `hidden` keeps that check. `gate` is what the UI says.
+  { gate: 'any page permission', id: 'pages', label: 'Pages', permission: null },
+  { gate: 'any page permission', id: 'blogArticles', label: 'Blog Articles', permission: null },
+  { gate: 'Media', id: 'media', label: 'Media', permission: 'manageMedia' },
+  { gate: 'Forms', id: 'forms', label: 'Forms', permission: 'manageForms' },
+  { gate: 'Forms', id: 'formSubmissions', label: 'Form Submissions', permission: 'manageForms' },
+  { gate: 'Manage users', id: 'users', label: 'Users', permission: 'manageUsers' },
+  { gate: 'Header & Footer', id: 'header', label: 'Header', permission: 'editHeaderFooter' },
+  { gate: 'Header & Footer', id: 'footer', label: 'Footer', permission: 'editHeaderFooter' },
+  { gate: 'Edit site settings', id: 'settings', label: 'Settings', permission: 'editSettings' },
+  // The only entry with no capability behind it at all — this list is its
+  // sole control, which is why the list had to exist.
+  { gate: null, id: 'mcpConnections', label: 'MCP Connections (AI Integrations)', permission: null },
+] as const satisfies ReadonlyArray<{
+  gate: string | null
+  id: string
+  label: string
+  permission: PermissionKey | null
+}>
+
+export type NavItemId = (typeof NAV_ITEMS)[number]['id']
+
+/** The sidebar entries this user may see, or `null` for "all of them". */
+export const allowedNavItemList = (user: AnyUser | undefined): string[] | null => {
+  if (isSuperAdmin(user)) return null
+  return toIdList(user?.allowedNavItems)
+}
+
+export const isNavItemAllowed = (user: AnyUser | undefined, id: NavItemId): boolean => {
+  const list = allowedNavItemList(user)
+  return list === null || list.includes(id)
+}
+
+/**
+ * `admin.hidden` helper for a sidebar entry that also has a capability behind
+ * it. Both have to pass, which is what keeps this list narrowing-only.
+ *
+ * Cosmetic, like `hiddenWithout` — hiding a nav entry does not stop anyone
+ * typing the URL, so the collection's own `access` rules remain the real gate.
+ * For `mcpConnections`, which has no collection, the view itself re-checks.
+ */
+export const hiddenWithoutNav =
+  (id: NavItemId, key?: PermissionKey) =>
+  ({ user }: { user: unknown }): boolean => {
+    const u = user as AnyUser
+    if (key && !hasPermission(u, key)) return true
+    return !isNavItemAllowed(u, id)
+  }
 
 /** The Settings tabs this user may see, or `null` for "all of them". */
 export const allowedSettingsTabList = (user: AnyUser | undefined): string[] | null => {

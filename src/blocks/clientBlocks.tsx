@@ -43,6 +43,7 @@ import { ArticleList } from './ArticleList'
 import { TeamMemberProfile } from './TeamMemberProfile'
 import { FounderStatement } from './FounderStatement'
 import { ArticleDetail } from './ArticleDetail'
+import { SuccessStories } from './SuccessStories'
 
 /**
  * Every block renderer that is safe in a CLIENT bundle. The one exception is
@@ -99,6 +100,7 @@ export const clientBlockComponents = {
   teamMemberProfile: TeamMemberProfile,
   founderStatement: FounderStatement,
   articleDetail: ArticleDetail,
+  successStories: SuccessStories,
 } as const
 
 export function MissingBlockPreview({ blockType }: { blockType?: string }) {

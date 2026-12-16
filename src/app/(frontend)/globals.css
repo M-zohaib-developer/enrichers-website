@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 /* Payload rich-text content follows the same typography scale as authored blocks. */
-.rich-text-gradient { background: linear-gradient(to bottom, #fff 0%, #dff3fd 55%, #a9ddf8 100%); color: var(--e-midnight-900); }
+.rich-text-gradient { background: var(--ds-band-bg-up); color: var(--e-midnight-900); }
 .rich-text-block-heading { color: #061f49; font-family: var(--font-albert-sans); font-size: 26px; font-weight: 700; line-height: 1.15; }
 @media (min-width: 768px) { .rich-text-block-heading { font-size: 34px; } }
 .rich-text > * + * { margin-top: 1.25rem; }
@@ -67,6 +67,8 @@
   /* Neutral */
   --e-neutral-0: #ffffff;
   --e-neutral-25: #f5f7fa;
+  /* Sky — the light-blue section tint from the colours mockup. */
+  --e-sky-50: #ebf7ff;
   --e-neutral-50: #edf1f5;
   --e-neutral-100: #e3e8ee;
   --e-neutral-200: #c9d2dc;
@@ -76,6 +78,8 @@
   --e-neutral-900: #0c1522;
 
   /* Accents */
+  --e-red-600: #d50000; /* CTA button fill — the mockup's all-over red */
+  --e-red-700: #b00000; /* darker CTA hover */
   --e-logo-red: #d9272e;
   --e-sandstone: #d6cbb3;
   --e-slate: #52627a;
@@ -111,6 +115,14 @@
   --ds-action: var(--e-midnight-900);
   --ds-action-hover: var(--e-midnight-700);
   --ds-on-action: var(--e-neutral-0);
+
+  /* CTA — the red filled button from the colours mockup. Separate from
+     --ds-action (navy), which still drives tabs, pills, links and secondary
+     buttons. Defined once: every CTA sits on a light surface, so it is not
+     re-pointed per theme. Buttons on navy use the chrome-cta pair (white). */
+  --ds-cta: var(--e-red-600);
+  --ds-cta-hover: var(--e-red-700);
+  --ds-on-cta: var(--e-neutral-0);
 
   --ds-border: var(--e-neutral-200);
   --ds-border-subtle: var(--e-neutral-100);
@@ -196,8 +208,31 @@
   z-index: 1;
 }
 
+/* ===== SECTION BAND BACKGROUND — single source =====
+   Every light-blue band on the site reads its background from the switches
+   below. No component may define its own band colour or gradient.
+   - Band blue: the colours-PDF light blue. For the stronger reference blue,
+     set --ds-band-blue to var(--e-sky-200).
+   - To revert to the flat light blue, set all three switches to var(--e-sky-50). */
+:root {
+  --e-sky-200: #a9ddf8;
+
+  --ds-band-blue: var(--e-sky-50);
+
+  --ds-band-glow: linear-gradient(to bottom, var(--e-neutral-0) 0%, var(--ds-band-blue) 50%, var(--e-neutral-0) 100%);
+  --ds-band-fade-down: linear-gradient(to bottom, var(--ds-band-blue) 0%, var(--e-neutral-0) 100%);
+  --ds-band-fade-up: linear-gradient(to bottom, var(--e-neutral-0) 0%, var(--ds-band-blue) 100%);
+
+  /* SWITCHES — the only lines to edit */
+  --ds-band-bg: var(--e-sky-50);
+  --ds-band-bg-up: var(--e-sky-50);
+  --ds-band-bg-down: var(--e-sky-50);
+}
+
+/* --ds-surface-sunken / --e-neutral-50 stay grey: button hover, active tabs and
+   image placeholders rely on them. Only the band background moves. */
 .theme-sunken {
-  background: var(--e-neutral-50);
+  background: var(--ds-band-bg);
   color: var(--e-neutral-900);
   --ds-surface: var(--e-neutral-0);
   --ds-text: var(--e-neutral-900);
@@ -205,11 +240,34 @@
   --ds-text-muted: var(--e-neutral-500);
 }
 
-/*
- * Each block owns a compact top and bottom rhythm so themed bands keep their
- * own breathing room. The values are intentionally smaller than the original
- * 64/96/128px spacing scale.
- */
+.theme-tint {
+  background: var(--ds-band-bg);
+  color: var(--e-neutral-900);
+  --ds-surface: var(--e-neutral-0);
+  --ds-text: var(--e-neutral-900);
+  --ds-text-secondary: var(--e-neutral-700);
+  --ds-text-muted: var(--e-neutral-500);
+}
+
+/* A pair of bands that touch: .theme-tint-up (ends blue) directly above
+   .theme-tint-down (starts blue), so they meet blue-to-blue without a stripe. */
+.theme-tint-up {
+  background: var(--ds-band-bg-up);
+  color: var(--e-neutral-900);
+  --ds-surface: var(--e-neutral-0);
+  --ds-text: var(--e-neutral-900);
+  --ds-text-secondary: var(--e-neutral-700);
+  --ds-text-muted: var(--e-neutral-500);
+}
+
+.theme-tint-down {
+  background: var(--ds-band-bg-down);
+  color: var(--e-neutral-900);
+  --ds-surface: var(--e-neutral-0);
+  --ds-text: var(--e-neutral-900);
+  --ds-text-secondary: var(--e-neutral-700);
+  --ds-text-muted: var(--e-neutral-500);
+}
 
 /* The header and footer both run on this one. */
 .theme-inverse {
@@ -301,12 +359,14 @@
   /* 72px at every width — the reference bar does not change height. */
   --header-h: 72px;
 
+  /* The sticky section sub-nav: h-13 (52px) plus its 1px bottom border. Pages
+     that render one stack it directly under the header. */
+  --section-nav-h: 53px;
+
   /* Section rhythm. Kept out of @theme so a band can override at runtime.
-     Steps up with the viewport exactly as the reference does (same 768 / 1024
-     breakpoints as --gutter): 64px, then 96px, then 128px. A flat value here
-     made every band ~25% shorter than the reference on desktop. */
-  --section-y: 48px;
-  --section-y-first: 48px;
+     Steps up at the --gutter breakpoints (768 / 1024): 32px, then 48px, then 64px. */
+  --section-y: 32px;
+  --section-y-first: 32px;
 
   /* Motion. Tailwind v4 has no duration namespace, so these are used as
      duration-[var(--duration-fast)] exactly like the reference build. */
@@ -332,13 +392,13 @@
 @media (width >= 768px) {
   :root {
     --gutter: 32px;
-    --section-y: 64px;
+    --section-y: 48px;
   }
 }
 @media (width >= 1024px) {
   :root {
     --gutter: 48px;
-    --section-y: 96px;
+    --section-y: 64px;
   }
 }
 
@@ -364,6 +424,10 @@
   --color-action: var(--ds-action);
   --color-action-hover: var(--ds-action-hover);
   --color-on-action: var(--ds-on-action);
+
+  --color-cta: var(--ds-cta);
+  --color-cta-hover: var(--ds-cta-hover);
+  --color-on-cta: var(--ds-on-cta);
 
   --color-border: var(--ds-border);
   --color-border-subtle: var(--ds-border-subtle);
@@ -559,6 +623,14 @@
     scroll-behavior: smooth;
     /* Anchor targets clear the sticky header. */
     scroll-padding-top: calc(var(--header-h) + 16px);
+  }
+
+  /* A page carrying a sticky sub-nav stacks a second bar under the header, so an
+     anchor landing has to clear both. Keyed off the sub-nav's own presence
+     rather than a per-page class, so it stays correct wherever the block is
+     added or removed. Pages without one keep the shorter offset above. */
+  html:has([data-section-nav]) {
+    scroll-padding-top: calc(var(--header-h) + var(--section-nav-h) + 16px);
   }
 
   html,

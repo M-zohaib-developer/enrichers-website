@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
-import { can, hiddenWithout } from '@/access/permissions'
+import { can, hiddenWithoutNav } from '@/access/permissions'
 import { link } from '@/fields/link'
 import { FALLBACK_NAV } from './defaults'
 import { revalidateHeader } from './hooks/revalidateHeader'
@@ -31,7 +31,7 @@ export const Header: GlobalConfig = {
     update: can('editHeaderFooter'),
   },
   admin: {
-    hidden: hiddenWithout('editHeaderFooter'),
+    hidden: hiddenWithoutNav('header', 'editHeaderFooter'),
   },
   fields: [
     {
@@ -112,6 +112,14 @@ export const Header: GlobalConfig = {
       fields: [link({ labelRequired: false })],
     },
     {
+      name: 'loginCta',
+      type: 'group',
+      label: 'Login CTA (ghost pill, left of Open Account)',
+      admin: { description: 'Shown as an outline pill. Blank label hides it.' },
+      fields: [link({ labelRequired: false })],
+      defaultValue: { link: { label: 'Login', url: '/login/' } },
+    },
+    {
       name: 'ctaButton',
       type: 'group',
       label: 'Solid CTA — appears at 640px and above',
@@ -144,6 +152,16 @@ export const Header: GlobalConfig = {
       admin: { description: 'Regulatory line shown above the bar. Scrolls away with the page.' },
       fields: [
         { name: 'enabled', type: 'checkbox', defaultValue: true },
+        {
+          name: 'showOnPathPrefix',
+          type: 'text',
+          label: 'Show only on paths starting with',
+          admin: {
+            placeholder: '/open-account/',
+            description:
+              'Leave blank to show on every page. If set, the strip renders only when the current URL path starts with this value — e.g. "/open-account/" matches /open-account/, /open-account/psx, /open-account/pmex.',
+          },
+        },
         { name: 'lead', type: 'text', defaultValue: 'Risk notice:' },
         {
           name: 'body',

@@ -26,7 +26,7 @@ export const agricultureFeature: Block = {
         components: {
           Description: {
             path: '@/fields/ImageGuide#ImageGuide',
-            clientProps: { size: '1200 × 675', ratio: 1.78, hint: '16:9 landscape — field, farm, or project photography' },
+            clientProps: { size: '1200 × 800', ratio: 1.5, hint: '3:2 landscape — field, farm, or project photography (Editor Guide spec)' },
           },
         },
       },
@@ -37,6 +37,16 @@ export const agricultureFeature: Block = {
       name: 'body', type: 'richText', required: true,
       editor: lexicalEditor({ features: [ParagraphFeature(), HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }), BoldFeature(), ItalicFeature(), LinkFeature(), UnorderedListFeature(), OrderedListFeature(), FixedToolbarFeature(), InlineToolbarFeature()] }),
       admin: { description: 'Use paragraphs, links, bold text, and arrow-style bullet lists.' },
+    },
+    {
+      name: 'chipGroups',
+      type: 'array',
+      label: 'Chip groups (optional)',
+      admin: { description: 'Pill lists shown above the buttons — e.g. Features, Nearby attractions, Focus areas.' },
+      fields: [
+        { name: 'heading', type: 'text', label: 'Group heading (optional)' },
+        { name: 'chips', type: 'array', fields: [{ name: 'label', type: 'text', required: true }] },
+      ],
     },
     { ...buttonsField, label: 'Feature buttons' },
   ],

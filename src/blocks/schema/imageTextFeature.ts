@@ -62,6 +62,19 @@ export const imageTextFeature: Block = {
       },
     },
     {
+      name: 'imageFit',
+      type: 'select',
+      defaultValue: 'cover',
+      options: [
+        { label: 'Fill the frame (crops to fit)', value: 'cover' },
+        { label: 'Show the whole image (no crop)', value: 'contain' },
+      ],
+      admin: {
+        description:
+          'Use "Show the whole image" for diagrams, collages or logos that must not be cropped. Leave on "Fill the frame" for photographs.',
+      },
+    },
+    {
       name: 'background',
       type: 'select',
       defaultValue: 'surface',

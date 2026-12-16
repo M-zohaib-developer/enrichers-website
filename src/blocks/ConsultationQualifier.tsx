@@ -5,7 +5,7 @@ import type React from 'react'
 import { useId, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
-import { Eyebrow, type BlockData } from './shared'
+import { bandClass, Eyebrow, type BlockData } from './shared'
 
 type ConsultationData = BlockData & { form?: PayloadForm | number | null }
 type FormField = Record<string, any>
@@ -46,7 +46,11 @@ function SinglePageForm({ form, data }: { form: PayloadForm; data: ConsultationD
     } finally { setLoading(false) }
   }
   if (submitted) return <div className="py-4" role="status"><h3 className="font-display text-h4 font-semibold text-text">Thank you — we have your details.</h3><p className="mt-2 text-body-sm text-text-secondary">Our partnerships team will be in touch shortly.</p></div>
-  return <form className="grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit(submit)} noValidate>
+  // `grid-cols-1` is not decoration: without it the single mobile column is an
+  // implicit `auto` track that cannot shrink below its widest field, which pushed
+  // the whole page into a horizontal scroll. Tailwind's `grid-cols-1` emits
+  // `minmax(0, 1fr)`, which can.
+  return <form className="grid grid-cols-1 gap-4 sm:grid-cols-2" onSubmit={handleSubmit(submit)} noValidate>
     {fields.map((field, index) => {
       const name = field.name || `field-${index}`
       const errorId = `${uid}-${name}-error`
@@ -56,11 +60,11 @@ function SinglePageForm({ form, data }: { form: PayloadForm; data: ConsultationD
       if (field.blockType === 'checkbox') return <div key={name} className="sm:col-span-2"><label className="flex items-start gap-3 text-body-sm text-text"><input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-action" aria-invalid={fieldError ? true : undefined} {...register(name, { required: Boolean(field.required) && 'Please accept the terms to continue.' })} /><span>{field.label || 'I agree'}{data.termsUrl && <> <a href={data.termsUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-text-link underline underline-offset-4">{data.termsLabel || 'Terms & Conditions'}</a>.</>}</span></label>{fieldError && <p id={errorId} role="alert" className="mt-2 text-body-sm text-negative">{String(fieldError.message)}</p>}</div>
       if (field.blockType === 'select') return <div key={name} className={wide ? 'sm:col-span-2' : undefined}><label className="text-body-sm font-semibold text-text" htmlFor={`${uid}-${name}`}>{field.label || name}<select id={`${uid}-${name}`} className={`${common} h-12 px-3.5`} aria-invalid={fieldError ? true : undefined} {...register(name, { required: Boolean(field.required) && 'Choose an option.' })}>{(field.options || []).map((option: any) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label></div>
       if (field.blockType === 'textarea') return <div key={name} className="sm:col-span-2"><label className="text-body-sm font-semibold text-text" htmlFor={`${uid}-${name}`}>{field.label || name}<textarea id={`${uid}-${name}`} rows={4} className={`${common} p-3.5`} {...register(name, rulesFor(field, name))} /></label></div>
-      if (isPhoneField(name)) return <div key={name}><label className="text-body-sm font-semibold text-text" htmlFor={`${uid}-${name}`}>{field.label || name}<span className="mt-1.5 flex gap-2"><CountryCodeSelect value={cc} onChange={setCc} /><input id={`${uid}-${name}`} type="tel" inputMode="tel" placeholder="03XX XXXXXXX" className={`h-12 flex-1 rounded-sm border bg-surface px-3.5 text-body text-text outline-none focus:border-focus focus:ring-2 focus:ring-focus/25 ${fieldError ? 'border-negative' : 'border-border-strong'}`} {...register(name, rulesFor(field, name))} /></span></label>{fieldError && <p id={errorId} role="alert" className="mt-1 text-body-sm text-negative">{String(fieldError.message)}</p>}</div>
+      if (isPhoneField(name)) return <div key={name}><label className="text-body-sm font-semibold text-text" htmlFor={`${uid}-${name}`}>{field.label || name}<span className="mt-1.5 flex gap-2"><CountryCodeSelect value={cc} onChange={setCc} /><input id={`${uid}-${name}`} type="tel" inputMode="tel" placeholder="03XX XXXXXXX" className={`h-12 min-w-0 flex-1 rounded-sm border bg-surface px-3.5 text-body text-text outline-none focus:border-focus focus:ring-2 focus:ring-focus/25 ${fieldError ? 'border-negative' : 'border-border-strong'}`} {...register(name, rulesFor(field, name))} /></span></label>{fieldError && <p id={errorId} role="alert" className="mt-1 text-body-sm text-negative">{String(fieldError.message)}</p>}</div>
       return <div key={name}><label className="text-body-sm font-semibold text-text" htmlFor={`${uid}-${name}`}>{field.label || name}<input id={`${uid}-${name}`} type={field.blockType === 'email' ? 'email' : isPhoneField(name) ? 'tel' : 'text'} className={`${common} h-12 px-3.5`} {...register(name, rulesFor(field, name))} /></label>{fieldError && <p id={errorId} role="alert" className="mt-1 text-body-sm text-negative">{String(fieldError.message)}</p>}</div>
     })}
     {error && <p className="sm:col-span-2 text-body-sm text-negative" role="alert">{error}</p>}
-    <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between"><p className="text-caption text-text-muted">{data.reassurance || 'Demo form — nothing is submitted from this preview.'}</p><button type="submit" disabled={loading} className="inline-flex h-11 items-center justify-center gap-2 rounded-sm bg-action px-5 font-semibold text-on-action hover:bg-action-hover disabled:opacity-50">{loading ? 'Sending…' : (form.submitButtonLabel || 'Send message')}<Arrow /></button></div>
+    <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between"><p className="text-caption text-text-muted">{data.reassurance || 'Demo form — nothing is submitted from this preview.'}</p><button type="submit" disabled={loading} className="inline-flex h-11 items-center justify-center gap-2 rounded-sm bg-cta px-5 font-semibold text-on-cta hover:bg-cta-hover disabled:opacity-50">{loading ? 'Sending…' : (form.submitButtonLabel || 'Send message')}<Arrow /></button></div>
   </form>
 }
 
@@ -233,7 +237,7 @@ export function ConsultationForm({ form, data }: { form: PayloadForm; data: Cons
   }
 
   const buttonBase = 'inline-flex h-12 items-center justify-center gap-2 rounded-md px-6 text-button font-semibold transition-colors duration-(--duration-normal) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
-  const buttonEnabled = 'bg-action text-on-action shadow-sm hover:bg-action-hover active:bg-action-hover'
+  const buttonEnabled = 'bg-cta text-on-cta shadow-sm hover:bg-cta-hover active:bg-cta-hover'
   const buttonDisabled = 'disabled:cursor-not-allowed disabled:border disabled:border-border disabled:bg-surface-sunken disabled:text-text-muted disabled:shadow-none'
 
   return (
@@ -345,7 +349,7 @@ export function ConsultationForm({ form, data }: { form: PayloadForm; data: Cons
       )}
 
       <p className="mt-5 border-t border-border-subtle pt-4 text-caption text-text-muted">
-        {data.reassurance || 'These answers help our team understand your requirements before they call you.'}
+        {data.reassurance || 'A few quick questions to ensure we develop a plan tailored to your goal'}
       </p>
     </form>
   )
@@ -353,7 +357,7 @@ export function ConsultationForm({ form, data }: { form: PayloadForm; data: Cons
 
 export function ConsultationQualifier({ data }: { data: ConsultationData }) {
   const form = data.form && typeof data.form === 'object' ? data.form : null
-  return <section id="consultation" aria-labelledby="qualifier-h" className="relative theme-sunken py-(--section-y)">
+  return <section id="consultation" aria-labelledby="qualifier-h" className={`relative ${bandClass(data.background, 'theme-sunken')} py-(--section-y)`}>
     <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-16">
       <div className="lg:col-span-5">
         <Eyebrow>{data.eyebrow || 'Investor enquiries'}</Eyebrow>
@@ -382,7 +386,10 @@ export function ConsultationQualifier({ data }: { data: ConsultationData }) {
           <li className="flex items-center gap-3 text-text-secondary"><Icon><circle cx="12" cy="12" r="8.5" /><path d="M12 7V12L15.5 14" /></Icon>{data.hours}</li>
         </ul>
       </div>
-      <div className="lg:col-span-7"><div className="rounded-lg border border-border bg-surface p-6 shadow-md md:p-8">{form ? (data.formMode === 'singlePage' ? <SinglePageForm form={form} data={data} /> : <ConsultationForm form={form} data={data} />) : <p className="text-body-sm text-text-secondary">Select a form in the block&rsquo;s Form tab.</p>}</div></div>
+      {/* `min-w-0`: a grid item defaults to `min-width: auto`, so the form card
+          refused to shrink below the form's intrinsic width and overflowed the
+          viewport on small screens. */}
+      <div className="min-w-0 lg:col-span-7"><div className="rounded-lg border border-border bg-surface p-6 shadow-md md:p-8">{form ? (data.formMode === 'singlePage' ? <SinglePageForm form={form} data={data} /> : <ConsultationForm form={form} data={data} />) : <p className="text-body-sm text-text-secondary">Select a form in the block&rsquo;s Form tab.</p>}</div></div>
     </div>
   </section>
 }

@@ -1,9 +1,16 @@
 import type { Block } from 'payload'
-import { buttonsField } from './shared'
+import { bandBackgroundOptions, buttonsField } from './shared'
 export const skarduHotelFeature: Block = {
   slug: 'skarduHotelFeature',
   labels: { singular: 'Skardu Riverside Hotel Feature', plural: 'Skardu Riverside Hotel Features' },
   fields: [
+    {
+      name: 'background',
+      type: 'select',
+      defaultValue: 'default',
+      options: bandBackgroundOptions,
+      admin: { description: 'Section background. "Fades up" ends blue, so it can sit directly above a "fades down" band.' },
+    },
     { name: 'eyebrow', type: 'text', defaultValue: 'Flagship project' },
     { name: 'heading', type: 'text', defaultValue: 'Skardu Riverside Hotel' },
     {

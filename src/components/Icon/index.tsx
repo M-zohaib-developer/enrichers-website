@@ -106,6 +106,43 @@ export function ChatIcon({ size = 18, className }: IconProps) {
 export const WhatsAppIcon = ChatIcon
 
 /**
+ * Platform brand glyphs for download buttons (MT5 page). These are filled
+ * single-colour marks (not the 1.5-stroke chrome set) and inherit `currentColor`
+ * so they sit on either a light or dark button.
+ */
+function BrandSvg({ size = 18, className, children }: IconProps & { children: React.ReactNode }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true" className={className}>
+      {children}
+    </svg>
+  )
+}
+
+export function WindowsIcon({ size = 18, className }: IconProps) {
+  return (
+    <BrandSvg size={size} className={className}>
+      <path d="M3 5.1 10.5 4v7.4H3Zm0 13.8L10.5 20v-7.3H3ZM11.5 3.86 21 2.5v8.9h-9.5Zm0 16.28L21 21.5v-8.8h-9.5Z" />
+    </BrandSvg>
+  )
+}
+
+export function GooglePlayIcon({ size = 18, className }: IconProps) {
+  return (
+    <BrandSvg size={size} className={className}>
+      <path d="M3.6 2.3c-.26.2-.4.52-.4.96v17.5c0 .44.14.76.4.96l9.42-9.72Zm10.6 7.35L5.9 4.9 15.9 10.6ZM5.9 19.1l8.3-4.75 2.4 2.33-10.7 6.1ZM17.9 11.8l2.78-1.6c.66-.38.66-1.26 0-1.64L17.9 7Z" />
+    </BrandSvg>
+  )
+}
+
+export function AppleIcon({ size = 18, className }: IconProps) {
+  return (
+    <BrandSvg size={size} className={className}>
+      <path d="M16.3 12.6c-.02-2.1 1.72-3.1 1.8-3.15-0.98-1.44-2.5-1.63-3.05-1.66-1.3-.13-2.54.76-3.2.76-.66 0-1.68-.74-2.76-.72-1.42.02-2.73.83-3.46 2.1-1.48 2.56-.38 6.35 1.06 8.43.7 1.02 1.54 2.16 2.63 2.12 1.06-.04 1.46-.68 2.74-.68 1.28 0 1.64.68 2.76.66 1.14-.02 1.86-1.04 2.56-2.06.8-1.18 1.13-2.32 1.15-2.38-.02-.01-2.2-.85-2.23-3.36ZM14.2 6.3c.58-.7.97-1.68.86-2.65-.84.03-1.85.56-2.45 1.26-.53.62-1 1.62-.88 2.57.94.07 1.89-.48 2.47-1.18Z" />
+    </BrandSvg>
+  )
+}
+
+/**
  * Brand "junction" glyph — three spokes meeting at a dot. Used on the mega-menu
  * promo card. The spoke length is 7 units at ±30°, so the horizontal reach is
  * 7·cos(30°); the literal below is that value, matching the reference exactly.

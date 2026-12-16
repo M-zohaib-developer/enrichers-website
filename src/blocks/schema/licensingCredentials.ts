@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { bandBackgroundOptions } from './shared'
 export const licensingCredentials: Block = {
   slug: 'licensingCredentials',
   labels: {
@@ -7,6 +8,13 @@ export const licensingCredentials: Block = {
   },
   fields: [
     { name: 'sectionId', type: 'text', label: 'Section ID (optional)' },
+    {
+      name: 'background',
+      type: 'select',
+      defaultValue: 'default',
+      options: bandBackgroundOptions,
+      admin: { description: 'Section background. Either light blue option also gives the cards a blue outline.' },
+    },
     { name: 'eyebrow', type: 'text', defaultValue: 'Licensed, and published openly' },
     { name: 'heading', type: 'text', label: 'Heading (optional)' },
     { name: 'body', type: 'textarea', label: 'Supporting text (optional)' },

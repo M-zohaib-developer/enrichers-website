@@ -32,7 +32,7 @@ export function ResearchLibrary({ data }: { data: BlockData }) {
             {data.eyebrow && <Eyebrow>{data.eyebrow}</Eyebrow>}
             <h2 id={`${data.sectionId || 'notes'}-h`} className="font-display mt-4 text-h2 font-normal tracking-[-0.015em] text-text">{data.heading}</h2>
           </div>
-          <p className="text-body-sm text-text-secondary">{visibleNotes.length} notes shown</p>
+          <p className="text-body-sm text-text-secondary">{visibleNotes.length} publications shown</p>
         </div>
 
         <div className="mt-8 flex flex-wrap gap-2" aria-label="Filter research by topic">
@@ -64,7 +64,7 @@ export function ResearchLibrary({ data }: { data: BlockData }) {
         {remainingCount > 0 && (
           <div className="mt-12 flex justify-center">
             <button type="button" onClick={() => setVisibleCount((count) => count + 8)} className="rounded-sm border border-border-strong bg-surface px-5 py-3 text-button font-semibold text-action transition-colors hover:border-action hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-action">
-              Show more notes <span className="font-normal text-text-muted">({remainingCount} more)</span>
+              Show more publications <span className="font-normal text-text-muted">({remainingCount} more)</span>
             </button>
           </div>
         )}

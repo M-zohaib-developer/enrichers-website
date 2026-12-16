@@ -53,6 +53,7 @@ import {
   ProcessStepsPreview,
   RequirementsChecklistPreview,
   SkarduHotelFeaturePreview,
+  SuccessStoriesPreview,
   TeamGridPreview,
   TeamMemberProfilePreview,
 } from './previews/group3'
@@ -115,6 +116,7 @@ const previewMap: Record<string, React.ComponentType<PreviewProps>> = {
   focusAreasGrid: FocusAreasGridPreview,
   hospitalityExperienceGrid: HospitalityExperienceGridPreview,
   skarduHotelFeature: SkarduHotelFeaturePreview,
+  successStories: SuccessStoriesPreview,
   glossaryLetterGrid: GlossaryLetterGridPreview,
   videoGallery: VideoGalleryPreview,
 }

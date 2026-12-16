@@ -7,8 +7,17 @@ import * as migration_20261203_070221_add_form_notifications_to from './20261203
 import * as migration_20261203_143434_add_seo_fields from './20261203_143434_add_seo_fields';
 import * as migration_20261204_151834_add_playlist_thumbnail from './20261204_151834_add_playlist_thumbnail';
 import * as migration_20261209_053221_add_super_admin_role from './20261209_053221_add_super_admin_role';
-import * as migration_20261209_080045_catch_up_pushed_schema from './20261209_080045_catch_up_pushed_schema';
 import * as migration_20261209_075936_add_mcp_api_keys from './20261209_075936_add_mcp_api_keys';
+import * as migration_20261209_080045_catch_up_pushed_schema from './20261209_080045_catch_up_pushed_schema';
+import * as migration_20261210_144703_add_allowed_nav_items from './20261210_144703_add_allowed_nav_items';
+import * as migration_20261214_062323_add_hero_tagline_and_card_icons from './20261214_062323_add_hero_tagline_and_card_icons';
+import * as migration_20261214_082554_add_consultation_reassurance from './20261214_082554_add_consultation_reassurance';
+import * as migration_20261214_131027_add_hero_images_slider from './20261214_131027_add_hero_images_slider';
+import * as migration_20261215_150414_part1_block_fields from './20261215_150414_part1_block_fields';
+import * as migration_20261216_074307_add_office_map_url from './20261216_074307_add_office_map_url';
+import * as migration_20261216_081103_add_group_business_item_images from './20261216_081103_add_group_business_item_images';
+import * as migration_20261216_095635_part2_block_backgrounds from './20261216_095635_part2_block_backgrounds';
+import * as migration_20261216_153600_add_image_text_feature_image_fit from './20261216_153600_add_image_text_feature_image_fit';
 
 export const migrations = [
   {
@@ -57,13 +66,58 @@ export const migrations = [
     name: '20261209_053221_add_super_admin_role',
   },
   {
+    up: migration_20261209_075936_add_mcp_api_keys.up,
+    down: migration_20261209_075936_add_mcp_api_keys.down,
+    name: '20261209_075936_add_mcp_api_keys',
+  },
+  {
     up: migration_20261209_080045_catch_up_pushed_schema.up,
     down: migration_20261209_080045_catch_up_pushed_schema.down,
     name: '20261209_080045_catch_up_pushed_schema',
   },
   {
-    up: migration_20261209_075936_add_mcp_api_keys.up,
-    down: migration_20261209_075936_add_mcp_api_keys.down,
-    name: '20261209_075936_add_mcp_api_keys'
+    up: migration_20261210_144703_add_allowed_nav_items.up,
+    down: migration_20261210_144703_add_allowed_nav_items.down,
+    name: '20261210_144703_add_allowed_nav_items',
+  },
+  {
+    up: migration_20261214_062323_add_hero_tagline_and_card_icons.up,
+    down: migration_20261214_062323_add_hero_tagline_and_card_icons.down,
+    name: '20261214_062323_add_hero_tagline_and_card_icons',
+  },
+  {
+    up: migration_20261214_082554_add_consultation_reassurance.up,
+    down: migration_20261214_082554_add_consultation_reassurance.down,
+    name: '20261214_082554_add_consultation_reassurance',
+  },
+  {
+    up: migration_20261214_131027_add_hero_images_slider.up,
+    down: migration_20261214_131027_add_hero_images_slider.down,
+    name: '20261214_131027_add_hero_images_slider',
+  },
+  {
+    up: migration_20261215_150414_part1_block_fields.up,
+    down: migration_20261215_150414_part1_block_fields.down,
+    name: '20261215_150414_part1_block_fields',
+  },
+  {
+    up: migration_20261216_074307_add_office_map_url.up,
+    down: migration_20261216_074307_add_office_map_url.down,
+    name: '20261216_074307_add_office_map_url',
+  },
+  {
+    up: migration_20261216_081103_add_group_business_item_images.up,
+    down: migration_20261216_081103_add_group_business_item_images.down,
+    name: '20261216_081103_add_group_business_item_images',
+  },
+  {
+    up: migration_20261216_095635_part2_block_backgrounds.up,
+    down: migration_20261216_095635_part2_block_backgrounds.down,
+    name: '20261216_095635_part2_block_backgrounds',
+  },
+  {
+    up: migration_20261216_153600_add_image_text_feature_image_fit.up,
+    down: migration_20261216_153600_add_image_text_feature_image_fit.down,
+    name: '20261216_153600_add_image_text_feature_image_fit'
   },
 ];

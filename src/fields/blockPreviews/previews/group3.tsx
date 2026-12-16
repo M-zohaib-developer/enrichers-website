@@ -401,3 +401,26 @@ export const SkarduHotelFeaturePreview: React.FC<PreviewProps> = ({ content }) =
     </Frame>
   )
 }
+
+/* Success stories — two testimonial cards above a strip of client-meeting photos */
+export const SuccessStoriesPreview: React.FC<PreviewProps> = ({ content }) => (
+  <Frame>
+    <Eyebrow color={C.blue} />
+    <TextLine color={C.navy} size={10} text={content?.heading} weight={700} width={62} />
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+      {[0, 1].map((i) => (
+        <div key={i} style={{ border: `1px solid ${C.border}`, borderRadius: 3, background: C.white, padding: 6, display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <div style={{ fontSize: 12, lineHeight: 1, color: C.blue, fontWeight: 700 }}>&ldquo;</div>
+          <Bar color={C.muted} height={2} width={88} />
+          <Bar color={C.muted} height={2} width={76} />
+          <Bar color={C.navy} height={2} width={44} />
+        </div>
+      ))}
+    </div>
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 4, flex: 1, minHeight: 0 }}>
+      {[0, 1, 2, 3].map((i) => (
+        <ItemImage key={i} />
+      ))}
+    </div>
+  </Frame>
+)

@@ -1,7 +1,8 @@
 import Image from 'next/image'
 import NextLink from 'next/link'
 import { ArrowRightIcon, JunctionMark } from '@/components/Icon'
-import { imageAlt, imageSrc, linkOk, type BlockData } from './shared'
+import { HeroImageSlider } from './HeroImageSlider'
+import { imageAlt, imageSrc, linkOk, type BlockData, type MediaValue } from './shared'
 
 type HeroButton = {
   label?: string | null
@@ -23,7 +24,7 @@ function HeroButton({ data }: { data?: HeroButton | null }) {
   const base =
     'group inline-flex h-13 max-w-full items-center justify-center gap-2 rounded-sm px-7 text-[16px] font-semibold whitespace-nowrap transition-colors'
   const cls = isPrimary
-    ? `${base} bg-action text-on-action hover:bg-action-hover`
+    ? `${base} bg-cta text-on-cta hover:bg-cta-hover`
     : `${base} border border-border-strong text-action hover:bg-surface-sunken`
   return (
     <NextLink href={data.url} className={cls}>
@@ -39,6 +40,15 @@ function HeroButton({ data }: { data?: HeroButton | null }) {
 }
 
 export function MarketHero({ data }: { data: BlockData }) {
+  // `heroImages` is the newer field, but the single `heroImage` is still what
+  // most pages carry, so fall back to it. Rows without a usable file are
+  // dropped here rather than rendering an empty slide.
+  const slides: MediaValue[] = (
+    Array.isArray(data.heroImages) && data.heroImages.length > 0
+      ? data.heroImages.map((row: { image?: MediaValue }) => row?.image)
+      : [data.heroImage]
+  ).filter((image: MediaValue) => Boolean(imageSrc(image, '', 'xlarge')))
+
   const heading = data.headingLineOne ? (
     <>
       <span className="block text-text">{data.headingLineOne}</span>
@@ -111,16 +121,29 @@ export function MarketHero({ data }: { data: BlockData }) {
         {/* Give the image the visual weight of the hero while preserving a
             stable crop for landscape and portrait source assets. */}
         <div className="min-w-0 lg:col-span-7">
-          <figure className="relative aspect-[4/3] min-h-[16rem] overflow-hidden rounded-sm bg-transparent sm:min-h-[22rem] md:min-h-[28rem] lg:aspect-[5/4] lg:min-h-[34rem]">
-            <Image
-              src={imageSrc(data.heroImage, '/brand/trading-floor.webp', 'xlarge')}
-              alt={imageAlt(data.heroImage, 'Hero image')}
-              fill
-              className="object-cover"
-              sizes="(min-width: 1024px) 58vw, 100vw"
-              priority
+          {slides.length > 1 ? (
+            <HeroImageSlider
+              images={slides}
+              label={data.heading ?? 'Hero images'}
+              intervalMs={data.heroImagesIntervalMs}
+              // `contain` instead of `cover`: current sources run from 1:1 to
+              // nearly 16:9 and `cover` was chopping the edges off every one of
+              // them. Containing inside the 5:4 frame keeps every slide whole.
+              fit="contain"
             />
-          </figure>
+          ) : (
+            <figure className="relative aspect-[4/3] min-h-[16rem] overflow-hidden rounded-sm bg-transparent sm:min-h-[22rem] md:min-h-[28rem] lg:aspect-[5/4] lg:min-h-[34rem]">
+              <Image
+                src={imageSrc(slides[0] ?? data.heroImage, '/brand/trading-floor.webp', 'xlarge')}
+                alt={imageAlt(slides[0] ?? data.heroImage, 'Hero image')}
+                fill
+                className="object-contain"
+                sizes="(min-width: 1024px) 58vw, 100vw"
+                priority
+                quality={90}
+              />
+            </figure>
+          )}
         </div>
       </div>
     </section>

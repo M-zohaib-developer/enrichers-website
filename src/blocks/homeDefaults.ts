@@ -590,4 +590,23 @@ export const HOME_BLOCKS: any[] = [
       { title: "Deosai Plains", body: "One of the world highest plateaus, a national park.", image: null },
     ],
   },
+  {
+    blockType: "successStories",
+    sectionId: "success-stories",
+    eyebrow: "Success stories",
+    heading: "What our clients say",
+    intro: "Real experiences from the investors and businesses we work with.",
+    background: "surface",
+    testimonials: [
+      { quote: "Enrichers walked me through opening my first PSX account and answered every question patiently.", name: "Client name", role: "PSX investor, Lahore" },
+      { quote: "Their team took the time to educate me on commodity markets before I invested a single rupee.", name: "Client name", role: "PMEX trader, Islamabad" },
+      { quote: "A dedicated advisor who actually understands my goals — not just a call centre.", name: "Client name", role: "Portfolio client" },
+      { quote: "The onboarding was quick and the research support has been genuinely useful.", name: "Client name", role: "Equities investor" },
+    ],
+    images: [
+      { image: null, alt: "Client meeting", caption: "Client education session" },
+      { image: null, alt: "Client meeting", caption: "Advisor collaboration" },
+    ],
+    buttons: [],
+  },
 ]

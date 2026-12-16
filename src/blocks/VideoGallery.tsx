@@ -116,7 +116,9 @@ export async function VideoGallery({ data }: { data: BlockData }) {
     )
   }
 
-  const logo = imageSrc(data.channelLogo as MediaValue, '/brand/enrichers-logo-enhanced.webp')
+  // Square brand mark, not the wide wordmark — the latter is illegible squeezed
+  // into the 56px round channel avatar below.
+  const logo = imageSrc(data.channelLogo as MediaValue, '/brand/enrichers-icon.png')
   const channelName = (data.channelName as string) || ''
   const channelStats =
     (data.channelStats as string) ||
@@ -147,9 +149,9 @@ export async function VideoGallery({ data }: { data: BlockData }) {
                 href={data.channelUrl as string}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-2 rounded-sm bg-action px-4 text-button font-semibold text-on-action hover:bg-action-hover"
+                className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-2 rounded-sm bg-cta px-4 text-button font-semibold text-on-cta hover:bg-cta-hover"
               >
-                Visit channel
+                View YouTube Channel
               </a>
             )}
           </div>

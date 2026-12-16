@@ -1,7 +1,7 @@
 'use client'
 
 import { useId, useRef, useState } from 'react'
-import { Eyebrow, type BlockData } from './shared'
+import { bandClass, Eyebrow, type BlockData } from './shared'
 
 function Plus() {
   return <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" aria-hidden="true"><path d="M12 5V19M5 12H19" /></svg>
@@ -39,7 +39,7 @@ export function AccountFaq({ data }: { data: BlockData }) {
     tabRefs.current[next]?.focus()
   }
 
-  return <section aria-labelledby="faq-h" className="relative py-(--section-y)">
+  return <section aria-labelledby="faq-h" className={`relative ${bandClass(data.background)} py-(--section-y)`}>
     <div className="container-x max-w-[960px]">
       <div className="max-w-[760px]">
         <Eyebrow>{data.eyebrow}</Eyebrow>

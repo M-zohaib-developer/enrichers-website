@@ -8,6 +8,11 @@
  *  - block discovery, so an AI builds layouts out of blocks that really exist
  *  - page creation that is pinned to a draft and validated before it is written
  *  - SEO helpers that touch only the three SEO fields
+ *  - image upload, which the generic `create` tool cannot do safely — see
+ *    ./upload.ts for the file-type, size and address checks
+ *  - a sanitised list of existing forms, so a block's `form` field can be
+ *    filled with a real id without exposing notification recipients
+ *  - the preview link, so a human can look at the design before publishing
  *  - a sanitised view of Settings, because the real global holds the SMTP
  *    password and the YouTube API key
  *
@@ -19,6 +24,7 @@ import type { PayloadRequest } from 'payload'
 
 import { z } from 'zod'
 
+import { decodeBase64Image, fetchRemoteImage, safeFilename } from './upload'
 import { findBlock, listBlocks, validBlockSlugs } from './blockSchema'
 import { logMcpAction } from './audit'
 
@@ -29,6 +35,17 @@ const text = (body: string): ToolResult => ({ content: [{ text: body, type: 'tex
 const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
 const adminUrl = (id: number | string) => `${SERVER_URL}/admin/collections/pages/${id}`
+
+/**
+ * Payload's own live-preview view for a page.
+ *
+ * Deliberately the admin route and not `generatePreviewPath`: that one puts
+ * PREVIEW_SECRET in the query string, and handing a shared secret to a
+ * third-party AI client is exactly the kind of leak this integration is
+ * supposed to avoid. This link sits behind the admin login instead, so whoever
+ * opens it is a real signed-in person.
+ */
+const previewUrl = (id: number | string) => `${adminUrl(id)}/preview`
 
 /** Turns a thrown error into a tool result instead of a transport-level crash. */
 const fail = (req: PayloadRequest, tool: string, error: unknown, collection?: string): ToolResult => {
@@ -182,7 +199,8 @@ const createPageDraft = {
         `Draft page created.\n\n` +
           `Title: ${doc.title}\nSlug: ${doc.slug}\nStatus: draft (not published)\n` +
           `Blocks used: ${layout.map((b) => (b as { blockType: string }).blockType).join(', ')}\n\n` +
-          `Review it here: ${adminUrl(doc.id)}`,
+          `Edit it here: ${adminUrl(doc.id)}\n` +
+          `See it here: ${previewUrl(doc.id)}`,
       )
     } catch (error) {
       return fail(req, tool, error, 'pages')
@@ -407,7 +425,8 @@ const updatePageSeo = {
         `SEO updated on "${doc.title}" (${doc.slug}) as a draft.\n` +
           `meta.title: ${doc.meta?.title ?? '(empty)'}\n` +
           `meta.description: ${doc.meta?.description ?? '(empty)'}\n\n` +
-          `Review it here: ${adminUrl(doc.id)}`,
+          `Edit it here: ${adminUrl(doc.id)}\n` +
+          `See it here: ${previewUrl(doc.id)}`,
       )
     } catch (error) {
       return fail(req, tool, error, 'pages')
@@ -422,6 +441,190 @@ const updatePageSeo = {
       .describe('Id of an existing media document to use as the SEO image.'),
     metaTitle: z.string().optional().describe('New SEO meta title.'),
     pageId: z.union([z.number(), z.string()]).describe('The page id, from findPages.'),
+  },
+}
+
+const getPagePreviewLink = {
+  description:
+    'Get the link that shows a page exactly as a visitor would see it, including unsaved draft ' +
+    'content. Give this link to the user after you create or change a page so they can check the ' +
+    'design. Opening it requires an admin login, which is intentional.',
+  handler: async (args: Record<string, unknown>, req: PayloadRequest): Promise<ToolResult> => {
+    const tool = 'getPagePreviewLink'
+    try {
+      const pageId = args.pageId
+      if (pageId === undefined || pageId === null || pageId === '') {
+        return text('Error: pageId is required. Use findPagesSummary to get it.')
+      }
+
+      // Read it first, so the access rules decide whether this key may know
+      // the page exists — and so a bad id gets a clear answer, not a dead link.
+      const doc = await req.payload.findByID({
+        collection: 'pages',
+        id: pageId as number | string,
+        depth: 0,
+        draft: true,
+        overrideAccess: false,
+        req,
+        user: req.user,
+      })
+
+      logMcpAction({ collection: 'pages', documentId: doc.id, req, success: true, tool })
+
+      return text(
+        `"${doc.title}" (${doc.slug}) — ${doc._status === 'published' ? 'published' : 'draft'}\n\n` +
+          `Preview: ${previewUrl(doc.id)}\nEdit: ${adminUrl(doc.id)}`,
+      )
+    } catch (error) {
+      return fail(req, tool, error, 'pages')
+    }
+  },
+  name: 'getPagePreviewLink',
+  parameters: {
+    pageId: z.union([z.number(), z.string()]).describe('The page id, from findPagesSummary.'),
+  },
+}
+
+/* ────────────────────────────────────────────────────────────────────────── *
+ * Media
+ * ────────────────────────────────────────────────────────────────────────── */
+
+const uploadImage = {
+  description:
+    'Add an image to the Enrichers media library and get back its id, which you then put in a ' +
+    'block\'s image field or in updatePageSeo. Pass EITHER sourceUrl (an https link to the image) ' +
+    'OR base64 (the raw image bytes, base64 encoded) — not both. Accepted: JPEG, PNG, WebP, AVIF, ' +
+    'GIF, up to 8 MB. SVG is refused. Always search the library with the media find tool first; ' +
+    'do not upload a copy of an image that is already there, and never upload a picture of a real ' +
+    'person, a licence or a certificate without the user telling you to.',
+  handler: async (args: Record<string, unknown>, req: PayloadRequest): Promise<ToolResult> => {
+    const tool = 'uploadImage'
+    try {
+      const alt = String(args.alt ?? '').trim()
+      if (!alt) {
+        return text(
+          'Error: alt is required — it is what screen readers read out, and the Media collection ' +
+            'rejects an upload without it.',
+        )
+      }
+
+      const sourceUrl = typeof args.sourceUrl === 'string' ? args.sourceUrl.trim() : ''
+      const base64 = typeof args.base64 === 'string' ? args.base64.trim() : ''
+      if (Boolean(sourceUrl) === Boolean(base64)) {
+        return text('Error: pass exactly one of sourceUrl or base64.')
+      }
+
+      const filename = typeof args.filename === 'string' ? args.filename : undefined
+      const file = sourceUrl
+        ? await fetchRemoteImage(sourceUrl)
+        : decodeBase64Image(base64, filename)
+      // An explicit filename wins, but it is still sanitised and re-extended.
+      const named = filename ? { ...file, name: safeFilename(filename, file.mimetype) } : file
+
+      const doc = await req.payload.create({
+        collection: 'media',
+        data: { alt } as never,
+        file: named,
+        overrideAccess: false,
+        req,
+        user: req.user,
+      })
+
+      logMcpAction({
+        collection: 'media',
+        detail: `${named.name}, ${Math.round(named.size / 1024)} KB, ${sourceUrl ? 'url' : 'base64'}`,
+        documentId: doc.id,
+        req,
+        success: true,
+        tool,
+      })
+
+      return text(
+        `Image uploaded.\n\n` +
+          `id: ${doc.id}  ← use this in image fields\n` +
+          `filename: ${doc.filename}\nalt: ${doc.alt}\n` +
+          `Library entry: ${SERVER_URL}/admin/collections/media/${doc.id}`,
+      )
+    } catch (error) {
+      return fail(req, tool, error, 'media')
+    }
+  },
+  name: 'uploadImage',
+  parameters: {
+    alt: z
+      .string()
+      .describe('Required. Plain description of the picture, e.g. "Trading floor in Lahore office".'),
+    base64: z
+      .string()
+      .optional()
+      .describe('The image bytes, base64 encoded. A data: prefix is fine. Use instead of sourceUrl.'),
+    filename: z.string().optional().describe('Preferred file name, e.g. "lahore-office". Extension is set automatically.'),
+    sourceUrl: z.string().optional().describe('https link to the image. Must be publicly reachable.'),
+  },
+}
+
+/* ────────────────────────────────────────────────────────────────────────── *
+ * Forms
+ * ────────────────────────────────────────────────────────────────────────── */
+
+const listForms = {
+  description:
+    'List the forms that already exist in the Forms collection, with the fields each one asks for. ' +
+    'Blocks with a "form" field (consultationQualifier, consultationShowcase) need the id of one of ' +
+    'these. ALWAYS pick an existing form — forms cannot be created over this connection, and a ' +
+    'block without a valid form id will not save.',
+  handler: async (args: Record<string, unknown>, req: PayloadRequest): Promise<ToolResult> => {
+    const tool = 'listForms'
+    try {
+      const search = typeof args.search === 'string' ? args.search.trim() : ''
+
+      const { docs, totalDocs } = await req.payload.find({
+        collection: 'forms',
+        depth: 0,
+        limit: 100,
+        overrideAccess: false,
+        req,
+        sort: 'title',
+        user: req.user,
+        ...(search ? { where: { title: { like: search } } } : {}),
+      })
+
+      logMcpAction({ collection: 'forms', detail: `${docs.length} of ${totalDocs}`, req, success: true, tool })
+
+      if (!docs.length) return text('No forms found. An admin has to build one in the admin panel first.')
+
+      // Only the id, the title and the questions. A form document also holds
+      // the notification recipients, the reply-to address and the confirmation
+      // email body — real addresses that an AI client has no reason to see.
+      const body = docs
+        .map((form) => {
+          const fields = (Array.isArray(form.fields) ? form.fields : [])
+            .map((f) => {
+              const row = f as { blockType?: string; label?: string; name?: string; required?: boolean }
+              if (!row?.name) return null
+              return `    - ${row.name} (${row.blockType ?? 'field'}${row.required ? ', required' : ''})` +
+                `${row.label ? ` — "${row.label}"` : ''}`
+            })
+            .filter(Boolean)
+          return (
+            `- id ${form.id} | "${form.title}" | ${fields.length} field(s)\n` +
+            (fields.length ? `${fields.join('\n')}` : '    (no fields yet)')
+          )
+        })
+        .join('\n')
+
+      return text(
+        `${docs.length} of ${totalDocs} form(s):\n\n${body}\n\n` +
+          `Put the id in a block's "form" field, e.g. ` +
+          `{"blockType":"consultationShowcase","form":${docs[0].id}, ...}.`,
+      )
+    } catch (error) {
+      return fail(req, tool, error, 'forms')
+    }
+  },
+  name: 'listForms',
+  parameters: {
+    search: z.string().optional().describe('Optional text to match against the form title.'),
   },
 }
 
@@ -484,8 +687,11 @@ export const enrichersMcpTools = [
   getLayoutBlockSchema,
   findPagesSummary,
   createPageDraft,
+  getPagePreviewLink,
   listBlogArticles,
   findPagesMissingSeo,
   updatePageSeo,
+  uploadImage,
+  listForms,
   getSiteInfo,
 ]

@@ -15,7 +15,7 @@ import {
   SITE_TITLE_FALLBACK,
   TITLE_SEPARATOR_FALLBACK,
 } from './utilities/siteTitle'
-import { can, hiddenWithout } from './access/permissions'
+import { can, hiddenWithoutNav } from './access/permissions'
 import { enrichersMcpPlugin } from './mcp/plugin'
 
 import type { Page } from './payload-types'
@@ -211,7 +211,7 @@ export default buildConfig({
           delete: can('manageForms'),
         },
         admin: {
-          hidden: hiddenWithout('manageForms'),
+          hidden: hiddenWithoutNav('formSubmissions', 'manageForms'),
         },
         hooks: {
           afterChange: [
@@ -233,7 +233,7 @@ export default buildConfig({
           delete: can('manageForms'),
         },
         admin: {
-          hidden: hiddenWithout('manageForms'),
+          hidden: hiddenWithoutNav('forms', 'manageForms'),
         },
         fields: ({ defaultFields }) => ([
           // Rewrite the "Emails" array's admin descriptions so editors see the

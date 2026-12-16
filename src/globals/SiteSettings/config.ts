@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
-import { can, hiddenWithout, settingsTabVisible } from '@/access/permissions'
+import { can, hiddenWithoutNav, settingsTabVisible } from '@/access/permissions'
 import { revalidateSettings } from './hooks/revalidateSettings'
 
 /**
@@ -35,7 +35,7 @@ export const SiteSettings: GlobalConfig = {
     // holds Header/Footer), matching how Collections/Globals are grouped.
     group: 'Settings',
     description: 'Site-wide settings, such as the floating WhatsApp button.',
-    hidden: hiddenWithout('editSettings'),
+    hidden: hiddenWithoutNav('settings', 'editSettings'),
   },
   fields: [
     {

@@ -1,6 +1,20 @@
 import NextLink from 'next/link'
 import type React from 'react'
-import { ArrowRightIcon, ExternalLinkIcon } from '@/components/Icon'
+import { AppleIcon, ArrowRightIcon, ExternalLinkIcon, GooglePlayIcon, WindowsIcon } from '@/components/Icon'
+
+/**
+ * Maps a platform name or icon key to its brand glyph. Accepts both the
+ * `platformDownloads` platform names (Android/Windows/MacOS/iOS) and the
+ * `serviceHero` CTA icon keys (windows/googlePlay/appStore/apple). Returns null
+ * for anything unknown, so buttons without a platform stay text-only.
+ */
+export function PlatformGlyph({ name, size = 18, className }: { name?: string | null; size?: number; className?: string }) {
+  const key = String(name || '').toLowerCase().replace(/[^a-z]/g, '')
+  if (key === 'windows') return <WindowsIcon size={size} className={className} />
+  if (key === 'googleplay' || key === 'android' || key === 'play') return <GooglePlayIcon size={size} className={className} />
+  if (['appstore', 'ios', 'apple', 'macos', 'mac'].includes(key)) return <AppleIcon size={size} className={className} />
+  return null
+}
 type MediaSize = { url?: string | null } | null | undefined
 export type MediaValue =
   | number
@@ -24,7 +38,14 @@ export const imageSrc = (media: MediaValue, fallback = '', size: ImageSizeName =
     : fallback
 export const imageAlt = (media: MediaValue, fallback = '') =>
   media && typeof media === 'object' && media.alt ? media.alt : fallback
-export const linkOk = (link: LinkValue): link is { label: string; url: string } =>
+/** Maps a block's `background` value to its band theme class; `fallback` is used for 'default'. */
+export const bandClass = (background?: string | null, fallback = '') =>
+  background === 'tint' ? 'theme-tint'
+    : background === 'tint-up' ? 'theme-tint-up'
+      : background === 'tint-down' ? 'theme-tint-down'
+        : fallback
+
+export const linkOk =(link: LinkValue): link is { label: string; url: string } =>
   Boolean(link?.label && link?.url)
 export function Eyebrow({ children }: { children?: React.ReactNode }) {
   return (
@@ -53,12 +74,14 @@ export function Button({
   inverse = false,
   showArrow = true,
   showExternalIcon = true,
+  leadingIcon = null,
 }: {
   link: LinkValue
   secondary?: boolean
   inverse?: boolean
   showArrow?: boolean
   showExternalIcon?: boolean
+  leadingIcon?: React.ReactNode
 }) {
   if (!linkOk(link)) return null
 
@@ -67,19 +90,19 @@ export function Button({
   const cls = inverse
     ? secondary
       ? `${BTN_BASE} border border-chrome-rule text-chrome-strong hover:bg-chrome-ghost`
-      : `${BTN_BASE} bg-chrome-cta text-chrome-on-cta hover:bg-chrome-cta-hover`
+      : `${BTN_BASE} bg-cta text-on-cta hover:bg-cta-hover`
     : secondary
       ? `${BTN_BASE} border border-border-strong text-action hover:bg-surface-sunken`
-      : `${BTN_BASE} bg-action text-on-action hover:bg-action-hover`
+      : `${BTN_BASE} bg-cta text-on-cta hover:bg-cta-hover`
 
-  const content = <>{link.label}{external && showExternalIcon ? <ExternalLinkIcon size={18} /> : !external && !secondary && showArrow ? <ArrowRightIcon size={18} className="transition-transform duration-(--duration-fast) group-hover:translate-x-[3px]" /> : null}</>
+  const content = <>{leadingIcon}{link.label}{external && showExternalIcon ? <ExternalLinkIcon size={18} /> : !external && !secondary && showArrow ? <ArrowRightIcon size={18} className="transition-transform duration-(--duration-fast) group-hover:translate-x-[3px]" /> : null}</>
   return external ? <a href={link.url} target="_blank" rel="noopener noreferrer" className={cls}>{content}<span className="sr-only"> (opens in a new tab)</span></a> : <NextLink href={link.url} className={cls}>{content}</NextLink>
 }
 
-export function Buttons({ buttons, fallback = [], inverse = false, showArrow = true, showExternalIcon = true }: { buttons?: any[] | null; fallback?: Array<{ label?: string; url?: string; secondary?: boolean }>; inverse?: boolean; showArrow?: boolean; showExternalIcon?: boolean }) {
+export function Buttons({ buttons, fallback = [], inverse = false, showArrow = true, showExternalIcon = true, iconFor }: { buttons?: any[] | null; fallback?: Array<{ label?: string; url?: string; secondary?: boolean }>; inverse?: boolean; showArrow?: boolean; showExternalIcon?: boolean; iconFor?: (link: { label?: string | null; url?: string | null }) => React.ReactNode }) {
   const links = Array.isArray(buttons) && buttons.length
     ? buttons.map((button) => ({ label: button?.label, url: button?.url, secondary: button?.blockType === 'secondaryButton' }))
     : fallback.filter(Boolean)
   if (!links.length) return null
-  return <div className="mt-8 flex flex-wrap gap-3">{links.map((link, index) => <Button key={`${link.label || 'button'}-${index}`} link={link} secondary={link.secondary} inverse={inverse} showArrow={showArrow} showExternalIcon={showExternalIcon} />)}</div>
+  return <div className="mt-8 flex flex-wrap gap-3">{links.map((link, index) => <Button key={`${link.label || 'button'}-${index}`} link={link} secondary={link.secondary} inverse={inverse} showArrow={showArrow} showExternalIcon={showExternalIcon} leadingIcon={iconFor?.(link)} />)}</div>
 }

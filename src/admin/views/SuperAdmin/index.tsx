@@ -4,7 +4,7 @@ import { DefaultTemplate } from '@payloadcms/next/templates'
 import { redirect } from 'next/navigation'
 import React from 'react'
 
-import { isSuperAdmin, SETTINGS_TABS } from '@/access/permissions'
+import { isSuperAdmin, NAV_ITEMS, SETTINGS_TABS } from '@/access/permissions'
 import { Pages } from '@/collections/Pages'
 
 import { SuperAdminClient } from './Client'
@@ -13,9 +13,10 @@ import { SuperAdminClient } from './Client'
  * Super admin control page — /admin/super-admin.
  *
  * Lists every account and lets a super admin tick which of the 46 layout
- * blocks and which Settings tabs that account may see. The ticks are stored on
- * the user as `allowedBlocks` / `allowedSettingsTabs` (see Users.ts), and are
- * read back by the block picker, the dashboard overview and the Settings tabs.
+ * blocks, which Settings tabs and which sidebar sections that account may see.
+ * The ticks are stored on the user as `allowedBlocks` / `allowedSettingsTabs` /
+ * `allowedNavItems` (see Users.ts), and are read back by the block picker, the
+ * dashboard overview, the Settings tabs and every collection's `admin.hidden`.
  *
  * Registered through `admin.components.views` in payload.config.ts. A custom
  * root view gets no admin chrome of its own — `templateType` is left undefined
@@ -114,6 +115,9 @@ const SuperAdminView = async ({
     allowedBlocks: Array.isArray(doc.allowedBlocks)
       ? (doc.allowedBlocks as string[]).filter((s) => typeof s === 'string')
       : null,
+    allowedNavItems: Array.isArray(doc.allowedNavItems)
+      ? (doc.allowedNavItems as string[]).filter((s) => typeof s === 'string')
+      : null,
     allowedSettingsTabs: Array.isArray(doc.allowedSettingsTabs)
       ? (doc.allowedSettingsTabs as string[]).filter((s) => typeof s === 'string')
       : null,
@@ -127,6 +131,7 @@ const SuperAdminView = async ({
   return chrome(
     <SuperAdminClient
       blocks={blocks}
+      navItems={NAV_ITEMS.map((item) => ({ gate: item.gate, id: item.id, label: item.label }))}
       settingsTabs={SETTINGS_TABS.map((tab) => ({ id: tab.id, label: tab.label }))}
       users={users}
     />,

@@ -13,6 +13,9 @@ export function ImageTextFeature({ data }: { data: BlockData }) {
   const signed = Boolean(data.attributionName)
   const aspect = data.portrait ? 'aspect-[4/5]' : 'aspect-[16/9]'
   const background = data.background === 'sunken' ? 'theme-sunken' : 'theme-surface'
+  // `contain` shows the whole image (diagrams, collages, logos) with letterbox
+  // padding against the frame; `cover` is the default and crops to fill.
+  const contain = data.imageFit === 'contain'
 
   return (
     <section id={data.sectionId || undefined} className={`${background} py-(--section-y)`}>
@@ -52,7 +55,7 @@ export function ImageTextFeature({ data }: { data: BlockData }) {
               src={image}
               alt={imageAlt(data.image, data.imageAlt || data.heading)}
               fill
-              className={data.portrait ? 'object-cover object-top' : 'object-cover'}
+              className={contain ? 'object-contain' : data.portrait ? 'object-cover object-top' : 'object-cover'}
               sizes="(min-width: 1024px) 50vw, 100vw"
             />
           </div>

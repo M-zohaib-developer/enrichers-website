@@ -3,11 +3,14 @@ import type { CollectionConfig } from 'payload'
 import { APIError } from 'payload'
 
 import {
-  ADMIN_LEVEL_KEYS,
   can,
   deriveRole,
-  hiddenWithout,
+  grantableKeys,
+  hiddenWithoutNav,
   isSuperAdmin,
+  NAV_ITEMS,
+  PERMISSION_KEYS,
+  permissionVisible,
 } from '@/access/permissions'
 import {
   HIDE_SUPER_ADMIN_IN_ADMIN_UI,
@@ -33,7 +36,7 @@ export const Users: CollectionConfig = {
     baseListFilter: hideSuperAdminsFromList,
     // Users without "Manage users" don't see the Users tab; their own account
     // page (avatar menu) is separate and stays reachable.
-    hidden: hiddenWithout('manageUsers'),
+    hidden: hiddenWithoutNav('users', 'manageUsers'),
   },
   auth: true,
   access: {
@@ -48,11 +51,13 @@ export const Users: CollectionConfig = {
   hooks: {
     beforeChange: [
       /**
-       * Enforces the hierarchy: super admin → admin → editor.
+       * Enforces the hierarchy: you can only hand out what you hold.
        *
-       * A super admin may grant anything. A plain "Manage users" admin may only
-       * create and edit editors, so any attempt to newly grant an admin-level
-       * capability (or Super admin itself) is rejected outright.
+       * A super admin may grant anything. Anyone else may only grant a
+       * capability that is ticked on their own account, so the accounts they
+       * create are always a subset of themselves and nobody can bootstrap their
+       * way upward. The matching `condition` on each checkbox hides the boxes
+       * they cannot grant; this is what stops a hand-written request.
        *
        * Only NEWLY added grants are checked, not the ones already on the record
        * — otherwise an admin changing their own password would be refused
@@ -68,18 +73,38 @@ export const Users: CollectionConfig = {
 
         const submitted = (data?.permissions ?? {}) as Record<string, unknown>
         const existing = (originalDoc?.permissions ?? {}) as Record<string, unknown>
-        const added = ADMIN_LEVEL_KEYS.filter(
-          (key) => submitted[key] === true && existing[key] !== true,
+        const allowed = new Set<string>(grantableKeys(req.user as never))
+        const added = PERMISSION_KEYS.filter(
+          (key) => submitted[key] === true && existing[key] !== true && !allowed.has(key),
         )
 
         if (added.length) {
           throw new APIError(
             operation === 'create'
-              ? 'You can only create editor accounts. Ask a super admin to create an admin.'
-              : 'Only a super admin can grant these permissions: ' + added.join(', '),
+              ? 'You can only give a new user permissions you have yourself. These are not yours to give: ' +
+                  added.join(', ')
+              : 'You can only grant permissions you have yourself: ' + added.join(', '),
             403,
           )
         }
+
+        /**
+         * Same rule for the sidebar list. `null` means "everything", so an
+         * admin whose own sidebar is restricted must not be able to save a
+         * `null` (or a wider list) onto someone else and hand them back the
+         * entries a super admin took away.
+         */
+        const actorNav = (req.user as { allowedNavItems?: unknown })?.allowedNavItems
+        const actorNavList = Array.isArray(actorNav)
+          ? actorNav.filter((v): v is string => typeof v === 'string')
+          : null
+        if (actorNavList !== null && 'allowedNavItems' in (data ?? {})) {
+          const requested = Array.isArray(data.allowedNavItems)
+            ? (data.allowedNavItems as unknown[]).filter((v): v is string => typeof v === 'string')
+            : NAV_ITEMS.map((item) => item.id as string)
+          data.allowedNavItems = requested.filter((id) => actorNavList.includes(id))
+        }
+
         return data
       },
       /**
@@ -166,13 +191,17 @@ export const Users: CollectionConfig = {
           name: 'createPages',
           type: 'checkbox',
           label: 'Create pages',
-          admin: { description: 'Can add new pages (as drafts).' },
+          admin: {
+            condition: permissionVisible('createPages'),
+            description: 'Can add new pages (as drafts).',
+          },
         },
         {
           name: 'editPages',
           type: 'checkbox',
           label: 'Edit pages',
           admin: {
+            condition: permissionVisible('editPages'),
             description:
               'Can edit pages that are in Draft or Changes Requested. Pages that are Pending or Approved stay locked unless the user also has "Approve & publish".',
           },
@@ -181,13 +210,17 @@ export const Users: CollectionConfig = {
           name: 'submitForApproval',
           type: 'checkbox',
           label: 'Submit for approval',
-          admin: { description: 'Can send a draft to the approval queue.' },
+          admin: {
+            condition: permissionVisible('submitForApproval'),
+            description: 'Can send a draft to the approval queue.',
+          },
         },
         {
           name: 'approvePublish',
           type: 'checkbox',
           label: 'Approve & publish',
           admin: {
+            condition: permissionVisible('approvePublish'),
             description:
               'Can approve, publish, unpublish, reject and request changes. Edits by this user go live immediately. Also receives "submitted for approval" emails.',
           },
@@ -196,18 +229,23 @@ export const Users: CollectionConfig = {
           name: 'deletePages',
           type: 'checkbox',
           label: 'Delete pages',
+          admin: { condition: permissionVisible('deletePages') },
         },
         {
           name: 'manageMedia',
           type: 'checkbox',
           label: 'Media',
-          admin: { description: 'Can upload, edit and delete images and documents. Shows the Media tab.' },
+          admin: {
+            condition: permissionVisible('manageMedia'),
+            description: 'Can upload, edit and delete images and documents. Shows the Media tab.',
+          },
         },
         {
           name: 'manageForms',
           type: 'checkbox',
           label: 'Forms',
           admin: {
+            condition: permissionVisible('manageForms'),
             description: 'Can build forms and read form submissions. Shows the Forms tabs.',
           },
         },
@@ -215,19 +253,29 @@ export const Users: CollectionConfig = {
           name: 'editHeaderFooter',
           type: 'checkbox',
           label: 'Header & Footer',
-          admin: { description: 'Can edit the site header and footer. Shows those tabs.' },
+          admin: {
+            condition: permissionVisible('editHeaderFooter'),
+            description: 'Can edit the site header and footer. Shows those tabs.',
+          },
         },
         {
           name: 'manageUsers',
           type: 'checkbox',
           label: 'Manage users',
-          admin: { description: 'Can create, edit, delete users and set these permissions. Shows the Users tab.' },
+          admin: {
+            condition: permissionVisible('manageUsers'),
+            description:
+              'Can create, edit, delete users and set these permissions. Shows the Users tab.',
+          },
         },
         {
           name: 'editSettings',
           type: 'checkbox',
           label: 'Edit site settings',
-          admin: { description: 'Can change Settings (WhatsApp button, SMTP, YouTube).' },
+          admin: {
+            condition: permissionVisible('editSettings'),
+            description: 'Can change Settings (WhatsApp button, SMTP, YouTube).',
+          },
         },
       ],
     },
@@ -262,6 +310,36 @@ export const Users: CollectionConfig = {
         read: superAdminFieldRead,
         update: superAdminFieldUpdate,
         create: superAdminFieldUpdate,
+      },
+    },
+    /**
+     * Which sidebar entries this account sees. Unlike the two lists above, this
+     * one IS shown on this form — whoever creates a user usually knows right
+     * then which screens that person should get, and making them finish in a
+     * second place is how accounts end up with the default "everything".
+     *
+     * Writable by "Manage users", not just a super admin, for that reason. It
+     * is not a privilege-escalation route: the beforeChange hook clamps whatever
+     * is submitted to the saver's own list, so an admin can only ever pass on a
+     * subset of the entries they have themselves, including on their own record.
+     *
+     * null / absent = every entry, same rule as the other two lists.
+     */
+    {
+      name: 'allowedNavItems',
+      type: 'json',
+      label: 'Sidebar sections this user can see',
+      admin: {
+        components: {
+          Field: '@/components/admin/NavItemsField#default',
+        },
+        description:
+          'Untick a section to hide it from this user. This can only take things away — a section still needs the matching permission above to appear at all.',
+      },
+      access: {
+        read: superAdminFieldRead,
+        update: permissionsFieldUpdate,
+        create: permissionsFieldUpdate,
       },
     },
     {

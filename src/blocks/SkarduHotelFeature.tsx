@@ -1,8 +1,8 @@
 import Image from 'next/image'
-import { Buttons, Eyebrow, imageAlt, imageSrc, type BlockData } from './shared'
+import { bandClass, Buttons, Eyebrow, imageAlt, imageSrc, type BlockData } from './shared'
 export function SkarduHotelFeature({ data }: { data: BlockData }) {
   return (
-    <section className="py-(--section-y)">
+    <section className={`${bandClass(data.background)} py-(--section-y)`}>
       <div className="container-x">
         {/* One card, one link. The border and background belong to the card,
             not to container-x, and the two halves sit flush with no gap —

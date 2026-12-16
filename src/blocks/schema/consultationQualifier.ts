@@ -1,9 +1,17 @@
 import type { Block } from 'payload'
+import { bandBackgroundOptions } from './shared'
 
 export const consultationQualifier: Block = {
   slug: 'consultationQualifier',
   labels: { singular: 'Consultation / Qualifier Form', plural: 'Consultation / Qualifier Forms' },
   fields: [
+    {
+      name: 'background',
+      type: 'select',
+      defaultValue: 'default',
+      options: bandBackgroundOptions,
+      admin: { description: 'Section background. Default is the standard light-blue band; the two light blue options choose which way it fades.' },
+    },
     {
       type: 'tabs',
       tabs: [
@@ -43,6 +51,15 @@ export const consultationQualifier: Block = {
             { name: 'formStepLabel', type: 'text', defaultValue: 'Step 1 of 4 · Demo — nothing is submitted' },
             { name: 'formHeading', type: 'text', defaultValue: "Let's find the right investment path for you" },
             { name: 'formIntro', type: 'text', defaultValue: "Just a few quick questions, so we don't waste your time." },
+            {
+              name: 'reassurance',
+              type: 'text',
+              label: 'Reassurance line (optional)',
+              admin: {
+                description:
+                  'The small line beside the submit button, e.g. "Your details stay confidential and are used only to reply to you." The component already read this field; it was never declared here, so anything set was dropped and the placeholder "Demo form — nothing is submitted from this preview." showed instead.',
+              },
+            },
             { name: 'termsUrl', type: 'text', label: 'Terms URL (optional)' },
             { name: 'termsLabel', type: 'text', label: 'Terms link label (optional)', defaultValue: 'Terms & Conditions' },
             {
