@@ -8,6 +8,8 @@ function CardIcon({ kind }: { kind?: string }) {
   if (kind === 'agriculture') return <svg viewBox="0 0 24 24" width="32" height="32" {...common} aria-hidden="true"><path d="M5 19C5 10 11 5 20 4C19 13 14 19 5 19Z" /><path d="M5 19L13 11" /></svg>
   if (kind === 'research') return <svg viewBox="0 0 24 24" width="32" height="32" {...common} aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r=".8" /></svg>
   if (kind === 'hospitality') return <svg viewBox="0 0 24 24" width="32" height="32" {...common} aria-hidden="true"><path d="M12 21C12 21 6 15 6 10A6 6 0 0 1 18 10C18 15 12 21 12 21Z" /><circle cx="12" cy="10" r="2" /></svg>
+  if (kind === 'markets') return <svg viewBox="0 0 24 24" width="32" height="32" {...common} aria-hidden="true"><path d="M3 20H21M6 20V12M11 20V8M16 20V14M21 20V5" /><path d="M5 9L10 4L15 8L21 3" /></svg>
+  if (kind === 'consultancy') return <svg viewBox="0 0 24 24" width="32" height="32" {...common} aria-hidden="true"><circle cx="12" cy="5" r="2.5" /><circle cx="5" cy="18" r="2.5" /><circle cx="19" cy="18" r="2.5" /><path d="M12 7.5V13M12 13L6.5 16.5M12 13L17.5 16.5" /></svg>
   return <svg viewBox="0 0 24 24" width="32" height="32" {...common} aria-hidden="true"><path d="M6 3H15L19 7V21H6Z" /><path d="M15 3V7H19M9 12H16M9 16H14" /></svg>
 }
 

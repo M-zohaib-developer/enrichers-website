@@ -90,7 +90,7 @@ export function HeaderClient({ data }: { data: HeaderType }) {
 
   const d = data as unknown as {
     navItems?: NavItem[] | null
-    riskNotice?: { enabled?: boolean | null; lead?: string | null; body?: string | null }
+    riskNotice?: { enabled?: boolean | null; lead?: string | null; body?: string | null; showOnPathPrefix?: string | null }
     contact?: {
       phone?: string | null
       phoneHref?: string | null
@@ -101,13 +101,16 @@ export function HeaderClient({ data }: { data: HeaderType }) {
 
   const navItems = d.navItems?.length ? d.navItems : FALLBACK_NAV
   const cta = usable(data.ctaButton?.link) ? data.ctaButton!.link! : FALLBACK_CTA
+  const loginCta = usable((data as any).loginCta?.link) ? (data as any).loginCta.link as { label?: string | null; url?: string | null } : null
   const contact = { ...FALLBACK_CONTACT, ...(d.contact ?? {}) }
 
   // A saved-but-empty group has enabled:null and no body — treat that as "not
   // configured yet" and fall back, rather than hiding the strip by accident.
   const cmsRisk = d.riskNotice
   const risk = cmsRisk && cmsRisk.body ? cmsRisk : FALLBACK_RISK_NOTICE
-  const showRisk = risk.enabled !== false
+  const prefix = (cmsRisk?.showOnPathPrefix || '').trim()
+  const pathMatches = !prefix || (pathname ?? '').startsWith(prefix)
+  const showRisk = risk.enabled !== false && pathMatches
 
   // Close everything on navigation.
   useEffect(() => {
@@ -158,7 +161,9 @@ export function HeaderClient({ data }: { data: HeaderType }) {
     'relative flex h-(--header-h) items-center px-3 text-button font-semibold transition-colors hover:text-chrome-strong'
 
   const ctaClass =
-    'inline-flex h-11 items-center justify-center gap-2 rounded-sm bg-chrome-cta px-5 text-button font-semibold text-chrome-on-cta transition-colors hover:bg-chrome-cta-hover'
+    'inline-flex h-11 items-center justify-center gap-2 rounded-sm bg-cta px-5 text-button font-semibold text-on-cta transition-colors hover:bg-cta-hover'
+  const loginCtaClass =
+    'inline-flex h-11 items-center justify-center gap-2 rounded-sm border border-chrome-hairline px-5 text-button font-semibold text-chrome-strong transition-colors hover:border-chrome-cta hover:text-chrome-cta'
 
   return (
     <>
@@ -230,6 +235,13 @@ export function HeaderClient({ data }: { data: HeaderType }) {
           {/* ml-auto also sits here so the cluster stays right-aligned once the
             nav is hidden; at lg the nav owns the push and this drops to 8px. */}
           <div className="ml-auto flex items-center gap-2 lg:ml-2">
+            {loginCta?.label && loginCta?.url ? (
+              <span className="hidden sm:inline-flex">
+                <NextLink href={loginCta.url} className={loginCtaClass}>
+                  {loginCta.label}
+                </NextLink>
+              </span>
+            ) : null}
             <span className="hidden sm:inline-flex">
               <NextLink href={cta.url!} className={ctaClass}>
                 {cta.label}
@@ -270,14 +282,19 @@ export function HeaderClient({ data }: { data: HeaderType }) {
                   Boolean(feature),
                 )}`}
               >
-                {groups.map((group, gi) => (
-                  <div key={group?.heading || gi}>
+                {groups.map((group, gi) => {
+                  const itemCount = (group?.items ?? []).filter((i) => i?.label && i?.href).length
+                  const soloGroup = groups.length === 1
+                  const multiCol = soloGroup && itemCount >= 4
+                  const groupWrapCls = soloGroup && !multiCol ? 'max-w-xs' : ''
+                  return (
+                  <div key={group?.heading || gi} className={groupWrapCls}>
                     {group?.heading?.trim() ? (
                       <p className="text-overline mb-4 font-semibold tracking-overline text-text-muted uppercase">
                         {group.heading}
                       </p>
                     ) : null}
-                    <ul className="space-y-4">
+                    <ul className={multiCol ? 'grid grid-cols-2 gap-x-10 gap-y-4 lg:grid-cols-3' : 'space-y-4'}>
                       {(group?.items ?? []).map((entry, ii) =>
                         entry?.label && entry?.href ? (
                           <li key={entry.href ?? ii}>
@@ -296,7 +313,7 @@ export function HeaderClient({ data }: { data: HeaderType }) {
                       )}
                     </ul>
                   </div>
-                ))}
+                )})}
 
                 {feature ? (
                   <NextLink
@@ -417,6 +434,11 @@ export function HeaderClient({ data }: { data: HeaderType }) {
             </nav>
 
             <div className="grid gap-2 border-t border-chrome-hairline p-(--gutter)">
+              {loginCta?.label && loginCta?.url ? (
+                <NextLink href={loginCta.url} className={`${loginCtaClass} w-full`}>
+                  {loginCta.label}
+                </NextLink>
+              ) : null}
               <NextLink href={cta.url!} className={`${ctaClass} w-full`}>
                 {cta.label}
               </NextLink>

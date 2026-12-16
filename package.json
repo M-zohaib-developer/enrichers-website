@@ -32,6 +32,7 @@
     "seed:arid-land-development": "tsx scripts/seed-arid-land-development.ts",
     "seed:agriculture": "tsx scripts/seed-agriculture.ts",
     "seed:about-us": "tsx scripts/seed-about-us.ts",
+    "seed:vision-mission": "tsx scripts/seed-vision-mission.ts",
     "seed:articles": "tsx scripts/seed-articles.ts",
     "seed:enrichers-team": "tsx scripts/seed-enrichers-team.ts",
     "seed:team-member-profile": "tsx scripts/seed-team-member-profile.ts",
@@ -63,7 +64,9 @@
     "verify:drafts": "tsx scripts/verify-drafts.ts",
     "seed:new-pages": "tsx scripts/seed-new-pages.ts",
     "regenerate:media": "tsx scripts/regenerate-media.ts",
-    "make:super-admin": "tsx scripts/make-super-admin.ts"
+    "make:super-admin": "tsx scripts/make-super-admin.ts",
+    "seed:business-verticals": "tsx scripts/seed-business-verticals.ts",
+    "seed:website-images": "tsx scripts/seed-website-images.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.88.0",

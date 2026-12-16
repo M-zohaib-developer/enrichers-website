@@ -25,6 +25,16 @@ export const tabbedContent: Block = {
         },
         { name: 'quote', type: 'text', label: 'Dark panel quote (optional)', admin: { description: 'Used when no specification table is provided for this tab.' } },
         {
+          name: 'button',
+          type: 'group',
+          label: 'Tab call-to-action (optional)',
+          fields: [
+            { name: 'label', type: 'text' },
+            { name: 'url', type: 'text' },
+            { name: 'newTab', type: 'checkbox', defaultValue: false, label: 'Open in new tab' },
+          ],
+        },
+        {
           name: 'table',
           type: 'group',
           label: 'Specification table (replaces dark quote)',

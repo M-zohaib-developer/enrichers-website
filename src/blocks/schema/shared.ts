@@ -1,3 +1,11 @@
+/** Light-blue band choices; the look itself lives in globals.css (--ds-band-bg). */
+export const bandBackgroundOptions = [
+  { label: 'Default', value: 'default' },
+  { label: 'Light blue (soft edges)', value: 'tint' },
+  { label: 'Light blue (fades up)', value: 'tint-up' },
+  { label: 'Light blue (fades down)', value: 'tint-down' },
+]
+
 export const linkFields = [
   { name: 'label', type: 'text' as const, required: true },
   { name: 'url', type: 'text' as const, required: true },

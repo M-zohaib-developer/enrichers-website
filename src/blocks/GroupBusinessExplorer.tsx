@@ -2,7 +2,8 @@
 
 import Image from 'next/image'
 import { useId, useState } from 'react'
-import { Buttons, Eyebrow, imageAlt, imageSrc, type BlockData } from './shared'
+import { HeroImageSlider } from './HeroImageSlider'
+import { Buttons, Eyebrow, imageAlt, imageSrc, type BlockData, type MediaValue } from './shared'
 
 function PanelIcon({ kind }: { kind?: string }) {
   const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'square' as const, strokeLinejoin: 'miter' as const }
@@ -22,6 +23,13 @@ export function GroupBusinessExplorer({ data }: { data: BlockData }) {
   const panelId = (i: number) => `${uid}-group-panel-${i}`
   // Per-card buttons when the item defines them; otherwise the shared block buttons.
   const buttons = (item.buttons?.length ? item.buttons : data.buttons) ?? []
+  // Panel slider: rows without usable media are dropped so the slider never
+  // shows an empty slide. The single `image` stays the fallback for every card
+  // built before the slider existed.
+  const panelSlides: MediaValue[] = (Array.isArray(item.images) ? item.images : [])
+    .map((row: { image?: MediaValue }) => row?.image)
+    .filter((image: MediaValue) => Boolean(imageSrc(image, '', 'large')))
+  const panelImage = panelSlides[0] ?? item.image
 
   return <section aria-labelledby="businessExplorer-h" className="relative theme-surface py-(--section-y)">
     <div className="container-x">
@@ -53,16 +61,39 @@ export function GroupBusinessExplorer({ data }: { data: BlockData }) {
               )}
               <Buttons buttons={buttons} fallback={[{ label: `Explore ${item.title}`, url: item.url }, { label: 'Book a consultation', url: '/contact-us/', secondary: true }]} />
             </div>
-            <div className="theme-inverse relative hidden aspect-[4/5] place-items-center overflow-hidden rounded-sm md:grid">
-              {imageSrc(item.image) ? (
-                <Image src={imageSrc(item.image, '')} alt={imageAlt(item.image, item.title || 'Business')} fill className="object-cover" sizes="(min-width: 1024px) 340px, 50vw" />
-              ) : (
-                <>
-                  <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none"><defs><pattern id={`${uid}-lattice`} width="34.64" height="20" patternUnits="userSpaceOnUse"><path d="M0 0L34.64 20M0 20L34.64 0M0 0V20M17.32 0V20" stroke="var(--ds-chrome-strong)" strokeOpacity="0.08" strokeWidth=".8" fill="none" /></pattern></defs><rect width="100%" height="100%" fill={`url(#${uid}-lattice)`} /></svg>
-                  <span className="relative text-[var(--ds-chrome-mark)]"><PanelIcon kind={item.icon} /></span>
-                </>
-              )}
-            </div>
+            {panelSlides.length > 1 ? (
+              // Two or more panel images → a slider. The navy panel shows behind
+              // the contained cut-outs; the inverse dot tone keeps the counter
+              // legible on it.
+              <div className="theme-inverse relative hidden overflow-hidden rounded-sm md:block">
+                <HeroImageSlider
+                  images={panelSlides}
+                  label={item.title || 'Business'}
+                  fit="contain"
+                  stripClassName="aspect-[4/5] w-full"
+                  sizes="(min-width: 1024px) 340px, 50vw"
+                  dotTone="inverse"
+                />
+              </div>
+            ) : (
+              <div className="theme-inverse relative hidden aspect-[4/5] place-items-center overflow-hidden rounded-sm md:grid">
+                {imageSrc(panelImage) ? (
+                  <>
+                    {/* Blurred copy of the same image fills the frame so the
+                        whole subject (contained above) sits on a tinted
+                        backdrop that always matches the photo, instead of a
+                        flat navy panel that reads as "letterboxing". */}
+                    <Image src={imageSrc(panelImage, '', 'large')} alt="" aria-hidden="true" fill className="scale-110 object-cover blur-xl opacity-60" sizes="(min-width: 1024px) 340px, 50vw" />
+                    <Image src={imageSrc(panelImage, '', 'large')} alt={imageAlt(panelImage, item.title || 'Business')} fill className="relative object-contain p-2" sizes="(min-width: 1024px) 340px, 50vw" quality={90} />
+                  </>
+                ) : (
+                  <>
+                    <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none"><defs><pattern id={`${uid}-lattice`} width="34.64" height="20" patternUnits="userSpaceOnUse"><path d="M0 0L34.64 20M0 20L34.64 0M0 0V20M17.32 0V20" stroke="var(--ds-chrome-strong)" strokeOpacity="0.08" strokeWidth=".8" fill="none" /></pattern></defs><rect width="100%" height="100%" fill={`url(#${uid}-lattice)`} /></svg>
+                    <span className="relative text-[var(--ds-chrome-mark)]"><PanelIcon kind={item.icon} /></span>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

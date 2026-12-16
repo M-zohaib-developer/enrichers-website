@@ -2,6 +2,30 @@ import Image from 'next/image'
 import { Buttons, Eyebrow, imageAlt, imageSrc, type BlockData } from './shared'
 import { RichText } from '@/components/RichText'
 
+type ChipGroup = { heading?: string | null; chips?: Array<{ label?: string | null }> | null }
+
+function ChipGroups({ groups }: { groups?: ChipGroup[] | null }) {
+  if (!Array.isArray(groups) || groups.length === 0) return null
+  return (
+    <div className="mt-6 space-y-4">
+      {groups.map((group, i) => {
+        const chips = (group.chips || []).filter((c) => c?.label)
+        if (chips.length === 0) return null
+        return (
+          <div key={i}>
+            {group.heading && <p className="text-caption mb-2 font-semibold uppercase tracking-[0.1em] text-text-muted">{group.heading}</p>}
+            <ul className="flex flex-wrap gap-2">
+              {chips.map((chip, j) => (
+                <li key={j} className="rounded-full border border-border-strong bg-surface px-3 py-1 text-caption font-semibold text-text-secondary">{chip.label}</li>
+              ))}
+            </ul>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 export function AgricultureFeature({ data }: { data: BlockData }) {
   const image = imageSrc(data.image)
   const imageFirst = data.imagePosition === 'left'
@@ -13,14 +37,8 @@ export function AgricultureFeature({ data }: { data: BlockData }) {
             {data.eyebrow && <Eyebrow>{data.eyebrow}</Eyebrow>}
             <h2 id="mudarabah-h" className="font-display text-h2 font-normal tracking-[-0.015em] text-text">{data.heading}</h2>
             <RichText data={data.body} className="agriculture-rich-text mt-6 text-body-lg text-text-secondary" />
-            <ul className="mt-6 space-y-2">
-              {['Rabb-ul-mal: capital investors, the silent partners', 'Mudarib: the working partners who run the farm', 'Profits are shared between them'].map((item) => <li key={item} className="flex gap-3">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="miter" className="mt-0.5 shrink-0 text-accent" aria-hidden="true"><path d="M5 12.5L10 17L19 7" /></svg>{item}
-              </li>)}
-            </ul>
-            <div className="mt-8">
-              <a className="font-semibold text-link underline-offset-4 hover:underline" href="/school-of-agriculture-research-centre">Our research centre, Baab-ul-Ilm</a>
-            </div>
+            <ChipGroups groups={data.chipGroups} />
+            <Buttons buttons={data.buttons} />
           </div>
           <div className="lg:col-span-6 lg:order-1">
             {image ? <div className="relative aspect-[3/2] overflow-hidden rounded-sm bg-surface-sunken"><Image src={image} alt={imageAlt(data.image, data.imageAlt || data.heading)} fill className="object-cover" sizes="(min-width: 1024px) 50vw, 100vw" /></div> : <div className="relative grid aspect-[3/2] place-items-center overflow-hidden rounded-sm border border-dashed border-line-strong bg-surface-sunken p-6 text-center text-text-muted">Photography to be supplied: Enri-Farms field operations</div>}
@@ -37,6 +55,7 @@ export function AgricultureFeature({ data }: { data: BlockData }) {
           {data.eyebrow && <Eyebrow>{data.eyebrow}</Eyebrow>}
           <h2 className="font-display text-h3 mt-3 font-semibold text-text">{data.heading}</h2>
           <RichText data={data.body} className="agriculture-rich-text mt-5 text-body-lg text-text-secondary" />
+          <ChipGroups groups={data.chipGroups} />
           <Buttons buttons={data.buttons} />
         </div>
         {!imageFirst && image && <div className="relative aspect-[16/9] overflow-hidden rounded-sm bg-surface-sunken"><Image src={image} alt={imageAlt(data.image, data.imageAlt || data.heading)} fill className="object-cover" sizes="(min-width: 1024px) 50vw, 100vw" /></div>}

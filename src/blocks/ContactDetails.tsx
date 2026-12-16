@@ -46,15 +46,26 @@ export function ContactDetails({ data }: { data: BlockData }) {
         </div>
         <div className="mt-10">
           <ul id="offices" className="grid gap-4 md:grid-cols-3">
-            {offices.map((office: any, index: number) => (
-              <li key={index} className="rounded-sm border border-border bg-surface p-6">
-                <Icon name="building" size={20} />
-                <h3 className="mt-4 font-display text-h5 font-semibold text-text">{office.name}</h3>
-                <p className="mt-2 text-body-sm text-text-secondary">{office.address}</p>
-                {office.phone && <p className="mt-3 text-body-sm font-semibold tabular text-text">{office.phone}</p>}
-                {office.hours && <p className="mt-1 text-caption text-text-muted">{office.hours}</p>}
-              </li>
-            ))}
+            {offices.map((office: any, index: number) => {
+              const mapHref = office.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(office.address)}`
+              return (
+                <li key={index}>
+                  <a
+                    href={mapHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open ${office.name} in Google Maps`}
+                    className="flex h-full flex-col rounded-sm border border-border bg-surface p-6 transition-shadow hover:shadow-md"
+                  >
+                    <Icon name="building" size={20} />
+                    <h3 className="mt-4 font-display text-h5 font-semibold text-text">{office.name}</h3>
+                    <p className="mt-2 text-body-sm text-text-secondary">{office.address}</p>
+                    {office.phone && <p className="mt-3 text-body-sm font-semibold tabular text-text">{office.phone}</p>}
+                    {office.hours && <p className="mt-1 text-caption text-text-muted">{office.hours}</p>}
+                  </a>
+                </li>
+              )
+            })}
           </ul>
         </div>
       </div>

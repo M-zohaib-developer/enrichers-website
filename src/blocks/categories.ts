@@ -103,10 +103,10 @@ export const BLOCK_CATEGORIES: BlockCategory[] = [
     ],
   },
   {
-    description: 'Staff grids and single profiles.',
+    description: 'Staff grids, profiles and client testimonials.',
     id: 'people',
     label: 'People and team',
-    slugs: ['teamGrid', 'teamMemberProfile'],
+    slugs: ['teamGrid', 'teamMemberProfile', 'successStories'],
   },
   {
     description: 'Sections with a form the visitor fills in.',

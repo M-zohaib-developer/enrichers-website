@@ -237,7 +237,7 @@ export function VideoGalleryClient({
               <button
                 type="button"
                 onClick={() => setVisible((n) => n + PAGE_SIZE)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-action px-5 text-button font-semibold text-on-action hover:bg-action-hover"
+                className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-cta px-5 text-button font-semibold text-on-cta hover:bg-cta-hover"
               >
                 Load more ({filteredVideos.length - visible} remaining)
               </button>

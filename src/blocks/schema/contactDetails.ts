@@ -34,6 +34,12 @@ export const contactDetails: Block = {
       fields: [
         { name: 'name', type: 'text', required: true },
         { name: 'address', type: 'textarea', required: true },
+        {
+          name: 'mapUrl',
+          type: 'text',
+          label: 'Map URL (optional)',
+          admin: { description: 'Google Maps URL for this office. Leave blank to auto-generate from the address.' },
+        },
         { name: 'phone', type: 'text', label: 'Phone (optional)' },
         { name: 'hours', type: 'text', label: 'Hours (optional)' },
       ],

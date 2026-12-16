@@ -1,6 +1,6 @@
 import NextLink from 'next/link'
 import { ArrowRightIcon, DocumentIcon, ShieldIcon } from '@/components/Icon'
-import { Eyebrow, type BlockData } from './shared'
+import { bandClass, Eyebrow, type BlockData } from './shared'
 
 type CredentialItem = {
   title?: string | null
@@ -22,12 +22,15 @@ type CredentialItem = {
  */
 export function LicensingCredentials({ data }: { data: BlockData }) {
   const items = (data.items ?? []) as CredentialItem[]
+  // Either light-blue option also gives the cards a blue outline; the navy icon
+  // squares are left untouched.
+  const tint = Boolean(bandClass(data.background))
 
   if (data.layoutVariant === 'split') {
     const entities = items.filter((item) => item.variant !== 'documents')
     const documents = items.filter((item) => item.variant === 'documents')
     return (
-      <section id={data.sectionId || undefined} className="relative theme-sunken py-(--section-y)">
+      <section id={data.sectionId || undefined} className={`relative ${bandClass(data.background, 'theme-sunken')} py-(--section-y)`}>
         <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             {data.eyebrow && <Eyebrow>{data.eyebrow}</Eyebrow>}
@@ -54,7 +57,7 @@ export function LicensingCredentials({ data }: { data: BlockData }) {
   }
 
   return (
-    <section id={data.sectionId || undefined} className="py-[calc(var(--section-y)*0.5)]">
+    <section id={data.sectionId || undefined} className={`${bandClass(data.background)} py-[calc(var(--section-y)*0.5)]`}>
       <div className="container-x">
         {(data.eyebrow || data.heading || data.body) && <div className="max-w-[760px]">
           {data.eyebrow && <Eyebrow>{data.eyebrow}</Eyebrow>}
@@ -77,7 +80,9 @@ export function LicensingCredentials({ data }: { data: BlockData }) {
                 href={href}
                 {...fileProps}
                 className={`group rounded-sm border bg-surface p-5 transition-colors hover:border-action ${
-                  isDocuments ? 'border-dashed border-border-strong' : 'border-border'
+                  isDocuments
+                    ? `border-dashed ${tint ? 'border-accent' : 'border-border-strong'}`
+                    : tint ? 'border-accent' : 'border-border'
                 }`}
               >
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-sm bg-action text-on-action">

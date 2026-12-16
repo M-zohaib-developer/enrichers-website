@@ -15,6 +15,11 @@ export function AccountOpeningSteps({ data }: { data: BlockData }) {
                 {i + 1}
               </span>
               <h3 className="font-display text-h4 mt-5 text-text">{step.title}</h3>
+              {step.duration ? (
+                <span className="mt-3 inline-flex items-center rounded-full bg-surface-sunken px-3 py-1 text-overline font-semibold uppercase tracking-overline text-accent">
+                  {step.duration}
+                </span>
+              ) : null}
               <p className="text-body-sm mt-2 text-text-secondary">{step.body}</p>
             </div>
           ))}

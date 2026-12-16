@@ -12,6 +12,12 @@ export const accountOpeningSteps: Block = {
       fields: [
         { name: 'title', type: 'text' },
         { name: 'body', type: 'textarea' },
+        {
+          name: 'duration',
+          type: 'text',
+          label: 'Timeframe (optional)',
+          admin: { description: 'Shown as a pill on the step, e.g. "Under 5 minutes" or "In 24 hours".' },
+        },
       ],
     },
     { name: 'note', type: 'textarea' },

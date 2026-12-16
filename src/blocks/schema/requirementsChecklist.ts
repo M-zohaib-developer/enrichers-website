@@ -9,6 +9,20 @@ export const requirementsChecklist: Block = {
     { name: 'eyebrow', type: 'text', defaultValue: 'Documentation' },
     { name: 'heading', type: 'text', defaultValue: "What you'll need", required: true },
     {
+      name: 'displayAs',
+      type: 'select',
+      defaultValue: 'list',
+      label: 'Display groups as',
+      options: [
+        { label: 'Side-by-side lists', value: 'list' },
+        { label: 'Switchable tabs', value: 'tabs' },
+      ],
+      admin: {
+        description:
+          'Tabs: each group becomes its own tab (e.g. "PSX Normal" and "PSX Sahulat"). The group title is the tab label.',
+      },
+    },
+    {
       name: 'groups',
       type: 'array',
       required: true,

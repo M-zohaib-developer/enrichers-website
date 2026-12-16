@@ -16,6 +16,25 @@ export const readyWhenYouAre: Block = {
       { blockType: 'secondaryButton', label: 'Talk to our experts', url: '/contact-us/#consultation' },
     ] },
     {
+      name: 'offices',
+      type: 'array',
+      label: 'Office locations (optional)',
+      admin: {
+        description:
+          'Each office renders as a link that opens its Google Maps location in a new tab. Leave empty to hide.',
+      },
+      fields: [
+        { name: 'label', type: 'text', required: true, label: 'Office label (e.g. Lahore)' },
+        {
+          name: 'mapUrl',
+          type: 'text',
+          required: true,
+          label: 'Google Maps URL',
+          admin: { description: 'Full Google Maps link for this office.' },
+        },
+      ],
+    },
+    {
       name: 'riskNotice',
       type: 'textarea',
       defaultValue:

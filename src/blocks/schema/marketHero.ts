@@ -37,9 +37,50 @@ export const marketHero: Block = {
         components: {
           Description: {
             path: '@/fields/ImageGuide#ImageGuide',
-            clientProps: { size: '1600 × 1280', ratio: 1.25, hint: 'Trading-floor or market photo (5:4) — subject centred' },
+            clientProps: { size: '1600 × 1280', ratio: 1.25, hint: 'Trading-floor or market photo (5:4) — Editor Guide spec is 1600 × 1280' },
           },
         },
+      },
+    },
+    {
+      // Extends `heroImage` rather than replacing it: one picture stays one
+      // picture, and the box only turns into a slider once a second row is
+      // added. Leaving this empty keeps the hero exactly as it was.
+      name: 'heroImages',
+      label: 'Hero slider images (optional)',
+      type: 'array',
+      maxRows: 6,
+      fields: [
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          required: true,
+          admin: {
+            components: {
+              Description: {
+                path: '@/fields/ImageGuide#ImageGuide',
+                clientProps: { size: '1600 × 1280', ratio: 1.25, hint: 'Slide image (5:4) — Editor Guide spec is 1600 × 1280' },
+              },
+            },
+          },
+        },
+      ],
+      admin: {
+        description:
+          'Add two or more rows to turn the hero image into a slider. One row, or none, renders the single Hero image above instead.',
+      },
+    },
+    {
+      name: 'heroImagesIntervalMs',
+      label: 'Slide every (ms)',
+      type: 'number',
+      min: 800,
+      max: 20000,
+      defaultValue: 5000,
+      admin: {
+        description:
+          'How long each slide stays visible before advancing. 2000 = 2 seconds, 5000 = 5 seconds. Only applies when two or more slider images are set.',
       },
     },
     {

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { can, hiddenWithoutNav } from '@/access/permissions'
+import { validateImageUpload } from '@/hooks/validateImageUpload'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -49,7 +50,51 @@ export const Media: CollectionConfig = {
           'For an image, describe what it shows. For a PDF, give the document name — it is used as the link label.',
       },
     },
+    // Diagnostic report written by the upload hook. Read-only — editors use it
+    // to see whether a source is strong enough before publishing. Nothing here
+    // changes the stored file; it only surfaces what the file is.
+    {
+      name: 'imageQuality',
+      type: 'group',
+      label: 'Image quality check',
+      admin: {
+        description:
+          'Automatic report on the uploaded source. Resizing cannot add detail — if you see a resolution warning, replace the file with a larger original rather than scaling this one up.',
+        condition: (data) => Boolean(data?.mimeType?.startsWith('image/')),
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'status', type: 'text', admin: { readOnly: true, width: '30%' } },
+            { name: 'format', type: 'text', admin: { readOnly: true, width: '35%' } },
+            { name: 'checkedAt', type: 'date', admin: { readOnly: true, width: '35%' } },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'width', type: 'number', admin: { readOnly: true, width: '25%' } },
+            { name: 'height', type: 'number', admin: { readOnly: true, width: '25%' } },
+            { name: 'aspectRatio', type: 'number', admin: { readOnly: true, width: '25%' } },
+            { name: 'filesizeBytes', type: 'number', admin: { readOnly: true, width: '25%' } },
+          ],
+        },
+        {
+          name: 'warnings',
+          type: 'array',
+          admin: { readOnly: true, description: 'Issues flagged on upload. Empty means the source passed every check.' },
+          fields: [
+            { name: 'code', type: 'text', admin: { readOnly: true } },
+            { name: 'message', type: 'textarea', admin: { readOnly: true } },
+          ],
+        },
+      ],
+    },
   ],
+  hooks: {
+    beforeChange: [validateImageUpload],
+  },
   upload: {
     // PDFs are allowed alongside images so an editor can upload a licence or
     // disclosure document instead of pasting a link to a file hosted elsewhere.

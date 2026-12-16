@@ -18,6 +18,7 @@ export const richTextSection: Block = {
   labels: { singular: 'Rich Text Block', plural: 'Rich Text Blocks' },
   fields: [
     { name: 'sectionId', type: 'text', defaultValue: 'guide', label: 'Section ID' },
+    { name: 'eyebrow', type: 'text', label: 'Eyebrow (optional)', admin: { description: 'Small all-caps label above the heading.' } },
     { name: 'heading', type: 'text', label: 'Heading' },
     {
       name: 'background',
@@ -26,6 +27,7 @@ export const richTextSection: Block = {
       options: [
         { label: 'White', value: 'white' },
         { label: 'White to blue gradient', value: 'gradient' },
+        { label: 'Notice (tinted callout strip)', value: 'notice' },
       ],
     },
     { name: 'showAccentBar', type: 'checkbox', defaultValue: true, label: 'Show light-blue left accent bar' },
@@ -49,6 +51,25 @@ export const richTextSection: Block = {
           InlineToolbarFeature(),
         ],
       }),
+    },
+    {
+      name: 'button',
+      type: 'group',
+      label: 'Call-to-action button (optional)',
+      fields: [
+        { name: 'label', type: 'text' },
+        { name: 'url', type: 'text' },
+        {
+          name: 'variant',
+          type: 'select',
+          defaultValue: 'primary',
+          options: [
+            { label: 'Primary (filled)', value: 'primary' },
+            { label: 'Secondary (outline)', value: 'secondary' },
+          ],
+        },
+        { name: 'newTab', type: 'checkbox', defaultValue: false, label: 'Open in new tab' },
+      ],
     },
   ],
 }

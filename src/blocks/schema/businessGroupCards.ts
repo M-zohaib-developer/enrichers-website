@@ -21,6 +21,8 @@ export const businessGroupCards: Block = {
           { label: 'Agriculture', value: 'agriculture' },
           { label: 'Research', value: 'research' },
           { label: 'Hospitality', value: 'hospitality' },
+          { label: 'Financial markets', value: 'markets' },
+          { label: 'Consultancy', value: 'consultancy' },
         ] },
       ],
     },

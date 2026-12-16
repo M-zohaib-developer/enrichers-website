@@ -49,9 +49,10 @@ const nextConfig: NextConfig = {
     // the optimiser reads the stored WebP variants and only changes its OUTPUT
     // format; stored files, variants and Cache-Control headers are untouched.
     formats: ['image/avif', 'image/webp'],
-    // The only quality we pass to next/image (its default is 75). Anything not
-    // listed here returns a 400 from the optimiser.
-    qualities: [75],
+    // Qualities we pass to next/image (its default is 75). Anything not listed
+    // here returns a 400 from the optimiser. 90 is used by hero images where
+    // a sharper encode is worth the extra bytes on retina/full-HD screens.
+    qualities: [75, 90],
     // Capped at 1920 (Next's default runs to 3840). Nothing is art-directed for
     // 4K, and each extra size is another variant the server has to encode/store.
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
@@ -64,6 +65,22 @@ const nextConfig: NextConfig = {
   // browser re-requests them every visit. A short, self-correcting window makes
   // repeat visits instant while still letting a *replaced* image (filenames are
   // not content-hashed) work its way out of the cache within ~1 hour.
+  async redirects() {
+    return [
+      // Legacy slug stubs superseded by their canonical pages. Permanent so
+      // search engines + the router cache both roll over.
+      { source: '/mt5-app', destination: '/download-metatrader-5-for-your-device', permanent: true },
+      { source: '/mt5-app/', destination: '/download-metatrader-5-for-your-device', permanent: true },
+      { source: '/our-story', destination: '/about-us', permanent: true },
+      { source: '/our-story/', destination: '/about-us', permanent: true },
+      // Business verticals merged under a single page. Arid Land Development is
+      // now part of Agriculture; Tourism & Hospitality now part of Real Estate.
+      { source: '/arid-land-development', destination: '/agriculture', permanent: true },
+      { source: '/arid-land-development/', destination: '/agriculture', permanent: true },
+      { source: '/tourism-hospitality', destination: '/real-estate', permanent: true },
+      { source: '/tourism-hospitality/', destination: '/real-estate', permanent: true },
+    ]
+  },
   async headers() {
     const mediaCache = [
       { key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' },

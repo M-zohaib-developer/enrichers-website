@@ -45,6 +45,7 @@ import { articleList } from './schema/articleList'
 import { teamMemberProfile } from './schema/teamMemberProfile'
 import { founderStatement } from './schema/founderStatement'
 import { articleDetail } from './schema/articleDetail'
+import { successStories } from './schema/successStories'
 
 /** Payload registry for the editable homepage. Each block schema lives beside its own definition. */
 export const HomeBlocks: Block[] = [
@@ -93,5 +94,6 @@ export const HomeBlocks: Block[] = [
   teamMemberProfile,
   founderStatement,
   articleDetail,
+  successStories,
   videoGallery,
 ]

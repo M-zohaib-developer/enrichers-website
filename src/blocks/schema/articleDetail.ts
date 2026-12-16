@@ -36,5 +36,34 @@ export const articleDetail: Block = {
       { name: 'category', type: 'text' },
       { name: 'published', type: 'text' },
     ] },
+    {
+      name: 'inArticleCta',
+      type: 'group',
+      label: 'In-article CTA (end of article body)',
+      fields: [
+        { name: 'label', type: 'text', defaultValue: 'Book Consultation' },
+        { name: 'url', type: 'text', defaultValue: '/contact-us/#consultation' },
+      ],
+    },
+    {
+      name: 'allArticlesLink',
+      type: 'group',
+      label: 'All-articles link (shown beside the in-article CTA)',
+      fields: [
+        { name: 'label', type: 'text', defaultValue: 'All articles' },
+        { name: 'url', type: 'text', defaultValue: '/blogs/' },
+      ],
+    },
+    {
+      name: 'closingCta',
+      type: 'group',
+      label: 'Closing call-to-action box',
+      fields: [
+        { name: 'heading', type: 'text', defaultValue: 'Ready to Begin Your Investment Journey?' },
+        { name: 'body', type: 'textarea', defaultValue: 'Open your PMEX or PSX trading account online with guidance from our team throughout the account opening process.' },
+        { name: 'buttonLabel', type: 'text', defaultValue: 'Open My Account' },
+        { name: 'buttonUrl', type: 'text', defaultValue: '/open-account/' },
+      ],
+    },
   ],
 }

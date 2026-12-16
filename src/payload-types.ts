@@ -202,14 +202,35 @@ export interface Page {
         eyebrow?: string | null;
         heading: string;
         /**
+         * Rendered on a new line in the accent colour — used across the vertical heroes for the location / outcome half of the title.
+         */
+        headingLineTwo?: string | null;
+        /**
          * The exact text is rendered in the accent color inside the platform hero.
          */
         headingAccent?: string | null;
+        /**
+         * A short line sitting between the heading and the body, shown in quotes. Used for a brand promise such as "There is always a bid for every ask."
+         */
+        tagline?: string | null;
         body?: string | null;
         /**
-         * Adds a responsive image beside the light hero content.
+         * Adds a responsive image beside the hero content. Add rows to the slider below to rotate through several images.
          */
         heroImage?: (number | null) | Media;
+        /**
+         * Upload as many slides as you like. Two or more rows turns the hero image into an auto-rotating slider; one row (or none) keeps the single image above.
+         */
+        heroImages?:
+          | {
+              image: number | Media;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * How long each slide stays visible before advancing. 2000 = 2 seconds, 5000 = 5 seconds. Only applies when two or more slider images are set.
+         */
+        heroImagesIntervalMs?: number | null;
         primary?: {
           label?: string | null;
           url?: string | null;
@@ -217,6 +238,10 @@ export interface Page {
            * Primary renders white on dark; secondary renders outline.
            */
           variant?: ('primary' | 'secondary') | null;
+          /**
+           * Optional platform logo shown before the label (used on download heroes such as MT5).
+           */
+          icon?: ('none' | 'windows' | 'googlePlay' | 'appStore') | null;
         };
         secondary?: {
           label?: string | null;
@@ -225,6 +250,40 @@ export interface Page {
            * Primary renders white on dark; secondary renders outline.
            */
           variant?: ('primary' | 'secondary') | null;
+          /**
+           * Optional platform logo shown before the label (used on download heroes such as MT5).
+           */
+          icon?: ('none' | 'windows' | 'googlePlay' | 'appStore') | null;
+        };
+        /**
+         * Third CTA pill — leave label/url blank to hide. Used for additional download stores on platform heroes.
+         */
+        tertiary?: {
+          label?: string | null;
+          url?: string | null;
+          /**
+           * Primary renders white on dark; secondary renders outline.
+           */
+          variant?: ('primary' | 'secondary') | null;
+          /**
+           * Optional platform logo shown before the label (used on download heroes such as MT5).
+           */
+          icon?: ('none' | 'windows' | 'googlePlay' | 'appStore') | null;
+        };
+        /**
+         * Fourth CTA pill — leave label/url blank to hide.
+         */
+        quaternary?: {
+          label?: string | null;
+          url?: string | null;
+          /**
+           * Primary renders white on dark; secondary renders outline.
+           */
+          variant?: ('primary' | 'secondary') | null;
+          /**
+           * Optional platform logo shown before the label (used on download heroes such as MT5).
+           */
+          icon?: ('none' | 'windows' | 'googlePlay' | 'appStore') | null;
         };
         /**
          * Shield-icon pills shown below the buttons (e.g. PSX TREC holder).
@@ -337,6 +396,11 @@ export interface Page {
            * Used when no specification table is provided for this tab.
            */
           quote?: string | null;
+          button?: {
+            label?: string | null;
+            url?: string | null;
+            newTab?: boolean | null;
+          };
           table?: {
             caption?: string | null;
             columns?:
@@ -406,6 +470,10 @@ export interface Page {
         sectionId?: string | null;
         eyebrow?: string | null;
         heading: string;
+        /**
+         * Tabs: each group becomes its own tab (e.g. "PSX Normal" and "PSX Sahulat"). The group title is the tab label.
+         */
+        displayAs?: ('list' | 'tabs') | null;
         groups: {
           title: string;
           items: {
@@ -528,6 +596,19 @@ export interface Page {
          * Trading-floor image shown beside the hero content.
          */
         heroImage?: (number | null) | Media;
+        /**
+         * Add two or more rows to turn the hero image into a slider. One row, or none, renders the single Hero image above instead.
+         */
+        heroImages?:
+          | {
+              image: number | Media;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * How long each slide stays visible before advancing. 2000 = 2 seconds, 5000 = 5 seconds. Only applies when two or more slider images are set.
+         */
+        heroImagesIntervalMs?: number | null;
         badges?:
           | {
               label?: string | null;
@@ -540,6 +621,10 @@ export interface Page {
       }
     | {
         sectionId?: string | null;
+        /**
+         * Section background. Either light blue option also gives the cards a blue outline.
+         */
+        background?: ('default' | 'tint' | 'tint-up' | 'tint-down') | null;
         eyebrow?: string | null;
         heading?: string | null;
         body?: string | null;
@@ -659,6 +744,10 @@ export interface Page {
           | {
               title?: string | null;
               body?: string | null;
+              /**
+               * Shown as a pill on the step, e.g. "Under 5 minutes" or "In 24 hours".
+               */
+              duration?: string | null;
               id?: string | null;
             }[]
           | null;
@@ -689,6 +778,10 @@ export interface Page {
         blockType: 'accountOpeningSteps';
       }
     | {
+        /**
+         * Section background. Default is the standard light-blue band; the two light blue options choose which way it fades.
+         */
+        background?: ('default' | 'tint' | 'tint-up' | 'tint-down') | null;
         eyebrow?: string | null;
         heading?: string | null;
         /**
@@ -710,6 +803,10 @@ export interface Page {
         formStepLabel?: string | null;
         formHeading?: string | null;
         formIntro?: string | null;
+        /**
+         * The small line beside the submit button, e.g. "Your details stay confidential and are used only to reply to you." The component already read this field; it was never declared here, so anything set was dropped and the placeholder "Demo form — nothing is submitted from this preview." showed instead.
+         */
+        reassurance?: string | null;
         termsUrl?: string | null;
         termsLabel?: string | null;
         /**
@@ -806,6 +903,15 @@ export interface Page {
                */
               image?: (number | null) | Media;
               /**
+               * Add two or more rows to turn the portrait panel into a slider. One row, or none, renders the single Panel image above instead.
+               */
+              images?:
+                | {
+                    image: number | Media;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
                * Click + to add a Primary button or Secondary button.
                */
               buttons?:
@@ -843,7 +949,9 @@ export interface Page {
           subtitle?: string | null;
           body: string;
           url: string;
-          icon?: ('document' | 'development' | 'agriculture' | 'research' | 'hospitality') | null;
+          icon?:
+            | ('document' | 'development' | 'agriculture' | 'research' | 'hospitality' | 'markets' | 'consultancy')
+            | null;
           id?: string | null;
         }[];
         id?: string | null;
@@ -851,6 +959,10 @@ export interface Page {
         blockType: 'businessGroupCards';
       }
     | {
+        /**
+         * Section background. "Fades up" ends blue, so it can sit directly above a "fades down" band.
+         */
+        background?: ('default' | 'tint' | 'tint-up' | 'tint-down') | null;
         eyebrow?: string | null;
         heading?: string | null;
         body?: string | null;
@@ -896,6 +1008,10 @@ export interface Page {
         blockType: 'skarduHotelFeature';
       }
     | {
+        /**
+         * Section background. "Fades up" ends blue, so it can sit directly above a "fades down" band.
+         */
+        background?: ('default' | 'tint' | 'tint-up' | 'tint-down') | null;
         eyebrow?: string | null;
         heading?: string | null;
         categories?:
@@ -940,6 +1056,19 @@ export interface Page {
                 }
             )[]
           | null;
+        /**
+         * Each office renders as a link that opens its Google Maps location in a new tab. Leave empty to hide.
+         */
+        offices?:
+          | {
+              label: string;
+              /**
+               * Full Google Maps link for this office.
+               */
+              mapUrl: string;
+              id?: string | null;
+            }[]
+          | null;
         riskNotice?: string | null;
         id?: string | null;
         blockName?: string | null;
@@ -960,6 +1089,10 @@ export interface Page {
           | {
               name: string;
               address: string;
+              /**
+               * Google Maps URL for this office. Leave blank to auto-generate from the address.
+               */
+              mapUrl?: string | null;
               phone?: string | null;
               hours?: string | null;
               id?: string | null;
@@ -1017,8 +1150,38 @@ export interface Page {
         eyebrow?: string | null;
         heading: string;
         body?: string | null;
+        /**
+         * Optional call-to-action shown under the supporting text. Leave the label blank to hide it. Use a WhatsApp link (e.g. https://api.whatsapp.com/send?phone=…) to point visitors at chat.
+         */
+        cta?: {
+          /**
+           * e.g. "Ask Us". Blank hides the button.
+           */
+          label?: string | null;
+          /**
+           * Where the button links.
+           */
+          url?: string | null;
+          showWhatsAppIcon?: boolean | null;
+        };
+        /**
+         * Single image shown beside the heading. Add slider rows below to rotate through several images.
+         */
         image?: (number | null) | Media;
         imageAlt?: string | null;
+        /**
+         * Upload as many slides as you like. Two or more rows turns the hero image into an auto-rotating slider; one row (or none) keeps the single image above.
+         */
+        images?:
+          | {
+              image: number | Media;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * How long each slide stays visible. 2000 = 2 seconds. Only applies when two or more slider images are set.
+         */
+        imagesIntervalMs?: number | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'knowledgeHero';
@@ -1130,8 +1293,12 @@ export interface Page {
       }
     | {
         sectionId?: string | null;
+        /**
+         * Small all-caps label above the heading.
+         */
+        eyebrow?: string | null;
         heading?: string | null;
-        background?: ('white' | 'gradient') | null;
+        background?: ('white' | 'gradient' | 'notice') | null;
         showAccentBar?: boolean | null;
         body: {
           root: {
@@ -1147,6 +1314,12 @@ export interface Page {
             version: number;
           };
           [k: string]: unknown;
+        };
+        button?: {
+          label?: string | null;
+          url?: string | null;
+          variant?: ('primary' | 'secondary') | null;
+          newTab?: boolean | null;
         };
         id?: string | null;
         blockName?: string | null;
@@ -1178,6 +1351,10 @@ export interface Page {
          * Uses a 4:5 crop instead of 16:9 — right for a person, wrong for a landscape photo.
          */
         portrait?: boolean | null;
+        /**
+         * Use "Show the whole image" for diagrams, collages or logos that must not be cropped. Leave on "Fill the frame" for photographs.
+         */
+        imageFit?: ('cover' | 'contain') | null;
         background?: ('surface' | 'sunken') | null;
         id?: string | null;
         blockName?: string | null;
@@ -1222,6 +1399,21 @@ export interface Page {
           };
           [k: string]: unknown;
         };
+        /**
+         * Pill lists shown above the buttons — e.g. Features, Nearby attractions, Focus areas.
+         */
+        chipGroups?:
+          | {
+              heading?: string | null;
+              chips?:
+                | {
+                    label: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
         /**
          * Click + to add a Primary button or Secondary button.
          */
@@ -1634,9 +1826,76 @@ export interface Page {
               id?: string | null;
             }[]
           | null;
+        inArticleCta?: {
+          label?: string | null;
+          url?: string | null;
+        };
+        allArticlesLink?: {
+          label?: string | null;
+          url?: string | null;
+        };
+        closingCta?: {
+          heading?: string | null;
+          body?: string | null;
+          buttonLabel?: string | null;
+          buttonUrl?: string | null;
+        };
         id?: string | null;
         blockName?: string | null;
         blockType: 'articleDetail';
+      }
+    | {
+        sectionId?: string | null;
+        eyebrow?: string | null;
+        heading: string;
+        intro?: string | null;
+        background?: ('surface' | 'sunken') | null;
+        /**
+         * Add the approved client testimonials. Four is the designed count.
+         */
+        testimonials?:
+          | {
+              quote: string;
+              name?: string | null;
+              role?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Photographs of client meetings — focus on client education and collaboration. 2–4 images render as a strip below the testimonials.
+         */
+        images?:
+          | {
+              image: number | Media;
+              alt: string;
+              caption?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Click + to add a Primary button or Secondary button.
+         */
+        buttons?:
+          | (
+              | {
+                  label: string;
+                  url: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'primaryButton';
+                }
+              | {
+                  label: string;
+                  url: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'secondaryButton';
+                }
+            )[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'successStories';
       }
     | {
         sectionId?: string | null;
@@ -1849,6 +2108,28 @@ export interface Media {
    * For an image, describe what it shows. For a PDF, give the document name — it is used as the link label.
    */
   alt: string;
+  /**
+   * Automatic report on the uploaded source. Resizing cannot add detail — if you see a resolution warning, replace the file with a larger original rather than scaling this one up.
+   */
+  imageQuality?: {
+    status?: string | null;
+    format?: string | null;
+    checkedAt?: string | null;
+    width?: number | null;
+    height?: number | null;
+    aspectRatio?: number | null;
+    filesizeBytes?: number | null;
+    /**
+     * Issues flagged on upload. Empty means the source passed every check.
+     */
+    warnings?:
+      | {
+          code?: string | null;
+          message?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -2388,15 +2669,25 @@ export interface PagesSelect<T extends boolean = true> {
               showBottomBorder?: T;
               eyebrow?: T;
               heading?: T;
+              headingLineTwo?: T;
               headingAccent?: T;
+              tagline?: T;
               body?: T;
               heroImage?: T;
+              heroImages?:
+                | T
+                | {
+                    image?: T;
+                    id?: T;
+                  };
+              heroImagesIntervalMs?: T;
               primary?:
                 | T
                 | {
                     label?: T;
                     url?: T;
                     variant?: T;
+                    icon?: T;
                   };
               secondary?:
                 | T
@@ -2404,6 +2695,23 @@ export interface PagesSelect<T extends boolean = true> {
                     label?: T;
                     url?: T;
                     variant?: T;
+                    icon?: T;
+                  };
+              tertiary?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    variant?: T;
+                    icon?: T;
+                  };
+              quaternary?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    variant?: T;
+                    icon?: T;
                   };
               badges?:
                 | T
@@ -2514,6 +2822,13 @@ export interface PagesSelect<T extends boolean = true> {
                           id?: T;
                         };
                     quote?: T;
+                    button?:
+                      | T
+                      | {
+                          label?: T;
+                          url?: T;
+                          newTab?: T;
+                        };
                     table?:
                       | T
                       | {
@@ -2588,6 +2903,7 @@ export interface PagesSelect<T extends boolean = true> {
               sectionId?: T;
               eyebrow?: T;
               heading?: T;
+              displayAs?: T;
               groups?:
                 | T
                 | {
@@ -2712,6 +3028,13 @@ export interface PagesSelect<T extends boolean = true> {
                         };
                   };
               heroImage?: T;
+              heroImages?:
+                | T
+                | {
+                    image?: T;
+                    id?: T;
+                  };
+              heroImagesIntervalMs?: T;
               badges?:
                 | T
                 | {
@@ -2725,6 +3048,7 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               sectionId?: T;
+              background?: T;
               eyebrow?: T;
               heading?: T;
               body?: T;
@@ -2834,6 +3158,7 @@ export interface PagesSelect<T extends boolean = true> {
                 | {
                     title?: T;
                     body?: T;
+                    duration?: T;
                     id?: T;
                   };
               note?: T;
@@ -2863,6 +3188,7 @@ export interface PagesSelect<T extends boolean = true> {
         consultationQualifier?:
           | T
           | {
+              background?: T;
               eyebrow?: T;
               heading?: T;
               subheading?: T;
@@ -2878,6 +3204,7 @@ export interface PagesSelect<T extends boolean = true> {
               formStepLabel?: T;
               formHeading?: T;
               formIntro?: T;
+              reassurance?: T;
               termsUrl?: T;
               termsLabel?: T;
               form?: T;
@@ -2962,6 +3289,12 @@ export interface PagesSelect<T extends boolean = true> {
                     url?: T;
                     icon?: T;
                     image?: T;
+                    images?:
+                      | T
+                      | {
+                          image?: T;
+                          id?: T;
+                        };
                     buttons?:
                       | T
                       | {
@@ -3010,6 +3343,7 @@ export interface PagesSelect<T extends boolean = true> {
         skarduHotelFeature?:
           | T
           | {
+              background?: T;
               eyebrow?: T;
               heading?: T;
               body?: T;
@@ -3049,6 +3383,7 @@ export interface PagesSelect<T extends boolean = true> {
         accountFaq?:
           | T
           | {
+              background?: T;
               eyebrow?: T;
               heading?: T;
               categories?:
@@ -3093,6 +3428,13 @@ export interface PagesSelect<T extends boolean = true> {
                           blockName?: T;
                         };
                   };
+              offices?:
+                | T
+                | {
+                    label?: T;
+                    mapUrl?: T;
+                    id?: T;
+                  };
               riskNotice?: T;
               id?: T;
               blockName?: T;
@@ -3117,6 +3459,7 @@ export interface PagesSelect<T extends boolean = true> {
                 | {
                     name?: T;
                     address?: T;
+                    mapUrl?: T;
                     phone?: T;
                     hours?: T;
                     id?: T;
@@ -3176,8 +3519,22 @@ export interface PagesSelect<T extends boolean = true> {
               eyebrow?: T;
               heading?: T;
               body?: T;
+              cta?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    showWhatsAppIcon?: T;
+                  };
               image?: T;
               imageAlt?: T;
+              images?:
+                | T
+                | {
+                    image?: T;
+                    id?: T;
+                  };
+              imagesIntervalMs?: T;
               id?: T;
               blockName?: T;
             };
@@ -3287,10 +3644,19 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               sectionId?: T;
+              eyebrow?: T;
               heading?: T;
               background?: T;
               showAccentBar?: T;
               body?: T;
+              button?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    variant?: T;
+                    newTab?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -3313,6 +3679,7 @@ export interface PagesSelect<T extends boolean = true> {
               attributionName?: T;
               attributionRole?: T;
               portrait?: T;
+              imageFit?: T;
               background?: T;
               id?: T;
               blockName?: T;
@@ -3344,6 +3711,18 @@ export interface PagesSelect<T extends boolean = true> {
               imageAlt?: T;
               imagePosition?: T;
               body?: T;
+              chipGroups?:
+                | T
+                | {
+                    heading?: T;
+                    chips?:
+                      | T
+                      | {
+                          label?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
               buttons?:
                 | T
                 | {
@@ -3696,6 +4075,73 @@ export interface PagesSelect<T extends boolean = true> {
                     published?: T;
                     id?: T;
                   };
+              inArticleCta?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                  };
+              allArticlesLink?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                  };
+              closingCta?:
+                | T
+                | {
+                    heading?: T;
+                    body?: T;
+                    buttonLabel?: T;
+                    buttonUrl?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        successStories?:
+          | T
+          | {
+              sectionId?: T;
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              background?: T;
+              testimonials?:
+                | T
+                | {
+                    quote?: T;
+                    name?: T;
+                    role?: T;
+                    id?: T;
+                  };
+              images?:
+                | T
+                | {
+                    image?: T;
+                    alt?: T;
+                    caption?: T;
+                    id?: T;
+                  };
+              buttons?:
+                | T
+                | {
+                    primaryButton?:
+                      | T
+                      | {
+                          label?: T;
+                          url?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
+                    secondaryButton?:
+                      | T
+                      | {
+                          label?: T;
+                          url?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
               id?: T;
               blockName?: T;
             };
@@ -3821,6 +4267,24 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  imageQuality?:
+    | T
+    | {
+        status?: T;
+        format?: T;
+        checkedAt?: T;
+        width?: T;
+        height?: T;
+        aspectRatio?: T;
+        filesizeBytes?: T;
+        warnings?:
+          | T
+          | {
+              code?: T;
+              message?: T;
+              id?: T;
+            };
+      };
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -4218,6 +4682,23 @@ export interface Header {
       newTab?: boolean | null;
     };
   };
+  /**
+   * Shown as an outline pill. Blank label hides it.
+   */
+  loginCta?: {
+    link?: {
+      label?: string | null;
+      /**
+       * Relative path (e.g. /contact-us#consultation) or full URL.
+       */
+      url?: string | null;
+      /**
+       * Upload a PDF — a licence, certificate or disclosure — and it is linked instead of the URL. Clear this to go back to using a URL.
+       */
+      file?: (number | null) | Media;
+      newTab?: boolean | null;
+    };
+  };
   ctaButton?: {
     link?: {
       label?: string | null;
@@ -4243,6 +4724,10 @@ export interface Header {
    */
   riskNotice?: {
     enabled?: boolean | null;
+    /**
+     * Leave blank to show on every page. If set, the strip renders only when the current URL path starts with this value — e.g. "/open-account/" matches /open-account/, /open-account/psx, /open-account/pmex.
+     */
+    showOnPathPrefix?: string | null;
     lead?: string | null;
     body?: string | null;
   };
@@ -4578,6 +5063,18 @@ export interface HeaderSelect<T extends boolean = true> {
               newTab?: T;
             };
       };
+  loginCta?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              file?: T;
+              newTab?: T;
+            };
+      };
   ctaButton?:
     | T
     | {
@@ -4602,6 +5099,7 @@ export interface HeaderSelect<T extends boolean = true> {
     | T
     | {
         enabled?: T;
+        showOnPathPrefix?: T;
         lead?: T;
         body?: T;
       };

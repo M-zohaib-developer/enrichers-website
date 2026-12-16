@@ -3,7 +3,7 @@
 import NextLink from 'next/link'
 import { useId, useState } from 'react'
 import { ArrowRightIcon } from '@/components/Icon'
-import { Eyebrow, type BlockData } from './shared'
+import { Button, Eyebrow, type BlockData } from './shared'
 
 export function TabbedContent({ data }: { data: BlockData }) {
   const tabs = Array.isArray(data.tabs) ? data.tabs : []
@@ -55,6 +55,17 @@ export function TabbedContent({ data }: { data: BlockData }) {
               hidden={active !== index}
               className="pt-8 focus-visible:outline-offset-4"
             >
+              {/* `body` used to render only when a tab had nothing else, so a tab
+                  with cards swallowed its own introduction. It now always shows,
+                  above whatever the tab carries. */}
+              {tab.body && (
+                <p className="mb-8 max-w-[60ch] text-body-lg text-text-secondary">{tab.body}</p>
+              )}
+              {tab.button?.label && tab.button?.url && (
+                <div className="mb-6">
+                  <Button link={{ label: tab.button.label, url: tab.button.url }} />
+                </div>
+              )}
               {(tab.featureCards?.length || tab.table?.rows?.length || tab.quote) ? (
                 <div className="grid gap-8 lg:grid-cols-[1fr_1fr]">
                   <dl className="grid gap-4 sm:grid-cols-2">
@@ -91,7 +102,7 @@ export function TabbedContent({ data }: { data: BlockData }) {
                     </div>
                   ) : null}
                 </div>
-              ) : <p className="max-w-[60ch] text-body-lg text-text-secondary">{tab.body}</p>}
+              ) : null}
             </div>
           ))}
         </div>
