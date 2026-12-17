@@ -714,3 +714,42 @@
 .block-preview-isolated {
   overflow-y: auto;
 }
+
+/* ── Success Stories drag-marquee ────────────────────────────────────────────
+   A horizontal strip that auto-scrolls (driven by JS in DragMarquee) and that
+   the visitor can grab and drag either direction. Styling only here: hide the
+   scrollbar, show the grab/grabbing cursor, and soft-fade both edges. The JS
+   pauses the auto-scroll on hover/focus/drag; reduced-motion drops the auto
+   loop but leaves it a normal scrollable strip, so we clear the edge fade.  */
+.eig-dragscroll {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  cursor: grab;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 5%,
+    #000 95%,
+    transparent
+  );
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
+
+.eig-dragscroll::-webkit-scrollbar {
+  display: none;
+}
+
+.eig-dragscroll.is-dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eig-dragscroll {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
