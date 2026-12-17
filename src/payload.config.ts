@@ -182,6 +182,9 @@ export default buildConfig({
       '!header_direct_links',
       '!footer_offices',
       '!pages_blocks_research_library_articles',
+      // Short-lived 'leads' collection, replaced by the Forms-based lead capture.
+      // Filtered (not dropped) so the dev push doesn't stop on a delete prompt.
+      '!leads',
     ],
   }),
   email: dbSmtpAdapter,
@@ -202,6 +205,16 @@ export default buildConfig({
       // reads the current settings from the database and mails them through the
       // Enrichers branded template. (Payload's own console-log adapter stays the
       // default for system emails; it is never used for form notifications.)
+      //
+      // Disable the plugin's OWN email send. Its built-in sender (sendEmail
+      // hook) renders the raw message with no brand wrapper, appends an internal
+      // `formSubmissionID` row to the {{*:table}} output, and prints
+      // "unknown node" for lexical nodes it can't convert (e.g. an auto-linked
+      // email address) — exactly the unbranded mail editors were receiving.
+      // `beforeEmail` is called with the plugin's formatted emails immediately
+      // before it sends them; returning [] means it sends none, leaving our
+      // branded sendFormNotification (below) as the single sender for every form.
+      beforeEmail: () => [],
       formSubmissionOverrides: {
         // Visitors must stay able to CREATE submissions from the public site;
         // reading/deleting them in the admin needs the "Forms" permission.

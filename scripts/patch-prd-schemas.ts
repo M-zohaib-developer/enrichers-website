@@ -113,40 +113,10 @@ for (const [slug, split] of Object.entries(heroSplits)) {
   }
 }
 
-// 5. /real-estate Skardu agricultureFeature chipGroups
-{
-  const page = await loadPage('real-estate')
-  if (page) {
-    const sk = (page.layout as any[]).find(
-      (b) => b.blockType === 'agricultureFeature' && /skardu/i.test(b.heading || ''),
-    )
-    if (sk) {
-      const want = [
-        { heading: 'Status', chips: [{ label: 'Design stage' }] },
-        { heading: 'Features', chips: [
-          { label: 'Luxury rooms' },
-          { label: 'Balti-style signature huts' },
-          { label: 'Riverside experience' },
-          { label: 'Architecture inspired by local heritage' },
-        ]},
-        { heading: 'Nearby', chips: [
-          { label: 'Shigar Valley' },
-          { label: 'Gateway to K2 Base Camp' },
-          { label: 'Sarfaranga Cold Desert' },
-          { label: 'Deosai Plains' },
-          { label: 'Sadpara Lake' },
-        ]},
-      ]
-      const have = JSON.stringify(sk.chipGroups || [])
-      if (have === JSON.stringify(want)) {
-        console.log('[real-estate] Skardu chipGroups already set')
-      } else {
-        sk.chipGroups = want
-        await save('real-estate', page, 'Skardu chipGroups set (Status / Features / Nearby)')
-      }
-    }
-  }
-}
+// 5. /real-estate Skardu — OBSOLETE. The Skardu section is now a
+// `skarduHotelFeature` card (see scripts/seed-business-verticals.ts and
+// scripts/patch-skardu-to-card.ts) that carries Status / Features / Nearby as
+// its own fields, so there is no agricultureFeature chipGroups to set here.
 
 // 6. /agriculture Baab-ul-Ilm agricultureFeature chipGroups
 {

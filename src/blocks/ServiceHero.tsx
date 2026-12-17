@@ -297,7 +297,6 @@ export function ServiceHero({ data }: { data: BlockData }) {
                 fit="contain"
                 stripClassName="aspect-[5/4] w-full"
                 sizes="(min-width: 1024px) 40vw, 92vw"
-                dotTone="inverse"
               />
             ) : (
               <div className="relative aspect-[5/4] w-full">

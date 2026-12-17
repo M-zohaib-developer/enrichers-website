@@ -960,6 +960,10 @@ export interface Page {
       }
     | {
         /**
+         * Anchor id for in-page links (e.g. "skardu"). Leave blank if the section is not linked to.
+         */
+        sectionId?: string | null;
+        /**
          * Section background. "Fades up" ends blue, so it can sit directly above a "fades down" band.
          */
         background?: ('default' | 'tint' | 'tint-up' | 'tint-down') | null;
@@ -970,6 +974,28 @@ export interface Page {
          * Shown as "Status: <value>". Leave blank to hide.
          */
         status?: string | null;
+        /**
+         * Shown as a labelled row of chips. Leave empty to hide.
+         */
+        features?:
+          | {
+              label?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Shown as a labelled row of chips. Leave empty to hide.
+         */
+        nearby?:
+          | {
+              label?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Shown as a "Design partner:" line under the chips. Leave blank to hide.
+         */
+        designPartner?: string | null;
         image?: (number | null) | Media;
         /**
          * Overlaid on the bottom of the image. Leave blank to hide the caption.
@@ -3343,11 +3369,25 @@ export interface PagesSelect<T extends boolean = true> {
         skarduHotelFeature?:
           | T
           | {
+              sectionId?: T;
               background?: T;
               eyebrow?: T;
               heading?: T;
               body?: T;
               status?: T;
+              features?:
+                | T
+                | {
+                    label?: T;
+                    id?: T;
+                  };
+              nearby?:
+                | T
+                | {
+                    label?: T;
+                    id?: T;
+                  };
+              designPartner?: T;
               image?: T;
               imageCaption?: T;
               facts?:
@@ -5012,6 +5052,52 @@ export interface SiteSetting {
    * Create a key at console.cloud.google.com → enable "YouTube Data API v3" → Credentials → API key. Restrict the key to YouTube Data API v3. Stored in the database, admin-only.
    */
   youtubeApiKey?: string | null;
+  newsletterPopup?: {
+    /**
+     * Turn on once a form is selected below.
+     */
+    enabled?: boolean | null;
+    /**
+     * Pick a form you built in the Forms collection. Its fields render inside the pop-up and submissions are saved to Form Submissions.
+     */
+    form?: (number | null) | Form;
+    /**
+     * How long a visitor is on the site before the pop-up appears. 0 shows it immediately.
+     */
+    delaySeconds?: number | null;
+    /**
+     * After a visitor closes or submits the pop-up, when may it appear again?
+     */
+    frequency?: ('once' | 'session' | 'always') | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    body?: string | null;
+    consentText?: string | null;
+    dismissLabel?: string | null;
+  };
+  enquiryPopup?: {
+    /**
+     * Turn on once a form is selected below.
+     */
+    enabled?: boolean | null;
+    /**
+     * Pick a form you built in the Forms collection. Its fields render inside the pop-up and submissions are saved to Form Submissions.
+     */
+    form?: (number | null) | Form;
+    /**
+     * How long a visitor is on the site before the pop-up appears. 0 shows it immediately.
+     */
+    delaySeconds?: number | null;
+    /**
+     * After a visitor closes or submits the pop-up, when may it appear again?
+     */
+    frequency?: ('once' | 'session' | 'always') | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    body?: string | null;
+    consentText?: string | null;
+    dismissLabel?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -5301,6 +5387,32 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   youtubeChannelId?: T;
   youtubeCacheMinutes?: T;
   youtubeApiKey?: T;
+  newsletterPopup?:
+    | T
+    | {
+        enabled?: T;
+        form?: T;
+        delaySeconds?: T;
+        frequency?: T;
+        eyebrow?: T;
+        heading?: T;
+        body?: T;
+        consentText?: T;
+        dismissLabel?: T;
+      };
+  enquiryPopup?:
+    | T
+    | {
+        enabled?: T;
+        form?: T;
+        delaySeconds?: T;
+        frequency?: T;
+        eyebrow?: T;
+        heading?: T;
+        body?: T;
+        consentText?: T;
+        dismissLabel?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

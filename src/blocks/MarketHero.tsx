@@ -59,6 +59,32 @@ export function MarketHero({ data }: { data: BlockData }) {
     data.heading
   )
 
+  // One image element, reused in two places: centred inside the right-half
+  // lattice panel on desktop, and stacked under the text on small screens.
+  const heroMedia =
+    slides.length > 1 ? (
+      <HeroImageSlider
+        images={slides}
+        label={data.heading ?? 'Hero images'}
+        intervalMs={data.heroImagesIntervalMs}
+        // `contain` instead of `cover`: current sources run from 1:1 to nearly
+        // 16:9 and `cover` was chopping the edges off every one of them.
+        fit="contain"
+      />
+    ) : (
+      <figure className="relative aspect-[4/3] min-h-[16rem] overflow-hidden rounded-sm bg-transparent sm:min-h-[22rem] md:min-h-[28rem] lg:aspect-[5/4] lg:min-h-[34rem]">
+        <Image
+          src={imageSrc(slides[0] ?? data.heroImage, '/brand/trading-floor.webp', 'xlarge')}
+          alt={imageAlt(slides[0] ?? data.heroImage, 'Hero image')}
+          fill
+          className="object-contain"
+          sizes="(min-width: 1024px) 40vw, 100vw"
+          priority
+          quality={90}
+        />
+      </figure>
+    )
+
   return (
     <section className="relative overflow-hidden theme-surface">
       {/* Lattice SVG — right half only, desktop only. Matches the reference exactly.
@@ -118,33 +144,15 @@ export function MarketHero({ data }: { data: BlockData }) {
             </ul>
           )}
         </div>
-        {/* Give the image the visual weight of the hero while preserving a
-            stable crop for landscape and portrait source assets. */}
-        <div className="min-w-0 lg:col-span-7">
-          {slides.length > 1 ? (
-            <HeroImageSlider
-              images={slides}
-              label={data.heading ?? 'Hero images'}
-              intervalMs={data.heroImagesIntervalMs}
-              // `contain` instead of `cover`: current sources run from 1:1 to
-              // nearly 16:9 and `cover` was chopping the edges off every one of
-              // them. Containing inside the 5:4 frame keeps every slide whole.
-              fit="contain"
-            />
-          ) : (
-            <figure className="relative aspect-[4/3] min-h-[16rem] overflow-hidden rounded-sm bg-transparent sm:min-h-[22rem] md:min-h-[28rem] lg:aspect-[5/4] lg:min-h-[34rem]">
-              <Image
-                src={imageSrc(slides[0] ?? data.heroImage, '/brand/trading-floor.webp', 'xlarge')}
-                alt={imageAlt(slides[0] ?? data.heroImage, 'Hero image')}
-                fill
-                className="object-contain"
-                sizes="(min-width: 1024px) 58vw, 100vw"
-                priority
-                quality={90}
-              />
-            </figure>
-          )}
-        </div>
+        {/* Mobile/tablet: the image stacks under the text. */}
+        <div className="min-w-0 lg:hidden">{heroMedia}</div>
+      </div>
+
+      {/* Desktop: the image is centred inside the right-half band — the same
+          `right-0 w-1/2` region as the lattice SVG — so it sits dead-centre of
+          the blue panel with equal space on both sides. */}
+      <div className="absolute inset-y-0 right-0 hidden w-1/2 items-center justify-center px-12 lg:flex">
+        <div className="w-full max-w-[680px]">{heroMedia}</div>
       </div>
     </section>
   )

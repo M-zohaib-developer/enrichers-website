@@ -51,7 +51,6 @@ export function KnowledgeHero({ data }: { data: BlockData }) {
               fit="contain"
               stripClassName="aspect-square w-full"
               sizes="(min-width: 1024px) 48vw, 94vw"
-              dotTone="inverse"
             />
           </div>
         ) : image ? (

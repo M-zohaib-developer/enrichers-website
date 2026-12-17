@@ -18,6 +18,8 @@ import * as migration_20261216_074307_add_office_map_url from './20261216_074307
 import * as migration_20261216_081103_add_group_business_item_images from './20261216_081103_add_group_business_item_images';
 import * as migration_20261216_095635_part2_block_backgrounds from './20261216_095635_part2_block_backgrounds';
 import * as migration_20261216_153600_add_image_text_feature_image_fit from './20261216_153600_add_image_text_feature_image_fit';
+import * as migration_20261216_160000_add_skardu_features_nearby from './20261216_160000_add_skardu_features_nearby';
+import * as migration_20261217_063918_add_site_popups from './20261217_063918_add_site_popups';
 
 export const migrations = [
   {
@@ -118,6 +120,16 @@ export const migrations = [
   {
     up: migration_20261216_153600_add_image_text_feature_image_fit.up,
     down: migration_20261216_153600_add_image_text_feature_image_fit.down,
-    name: '20261216_153600_add_image_text_feature_image_fit'
+    name: '20261216_153600_add_image_text_feature_image_fit',
+  },
+  {
+    up: migration_20261216_160000_add_skardu_features_nearby.up,
+    down: migration_20261216_160000_add_skardu_features_nearby.down,
+    name: '20261216_160000_add_skardu_features_nearby',
+  },
+  {
+    up: migration_20261217_063918_add_site_popups.up,
+    down: migration_20261217_063918_add_site_popups.down,
+    name: '20261217_063918_add_site_popups'
   },
 ];

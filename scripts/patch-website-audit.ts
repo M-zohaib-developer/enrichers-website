@@ -191,9 +191,9 @@ async function main() {
   // ---------- OPEN ACCOUNT ----------
   await patchPage(payload, 'open-account', {
     serviceHero: (b) => {
-      b.heading = 'Open Your Brokerage Account'
+      b.heading = 'Open Your Trading Account'
       b.body =
-        "Whether you're looking to trade shares on the Pakistan Stock Exchange or commodities on the Pakistan Mercantile Exchange, getting started is simple. Choose your market and complete your account application online."
+        'Select your preferred market, prepare the required documents and complete your account opening online through the respective exchange portal. Overseas Pakistanis can also apply online.'
     },
     investmentPathCards: (b) => {
       b.heading = 'Select Your Market'
@@ -203,21 +203,21 @@ async function main() {
         cards[0].body =
           'Enrichers Securities (Pvt.) Ltd. — Licensed & TREC Holder of the Pakistan Stock Exchange.'
         const btn = (cards[0].buttons ?? [])[0]
-        if (btn) { btn.label = 'Open PSX Account'; btn.url = 'https://aof.eclear.com.pk/espl' }
+        if (btn) { btn.label = 'Open My PSX Account'; btn.url = 'https://aof.eclear.com.pk/espl' }
       }
       if (cards[1]) {
         cards[1].title = 'Pakistan Mercantile Exchange'
         cards[1].body =
           'Enrichers (Pvt.) Ltd. — Licensed & Corporate Member of the Pakistan Mercantile Exchange.'
         const btn = (cards[1].buttons ?? [])[0]
-        if (btn) { btn.label = 'Open PMEX Account'; btn.url = 'https://www.aof.com.pk/' }
+        if (btn) { btn.label = 'Open My PMEX Account'; btn.url = 'https://www.aof.com.pk/' }
       }
       if (cards[2]) {
-        cards[2].title = 'Not Sure Where to Start?'
+        cards[2].title = 'Not Sure Which One?'
         cards[2].body =
           'Share your goal with us and our team will help you understand the available options and help select the account that suits your need.'
         const btn = (cards[2].buttons ?? [])[0]
-        if (btn) { btn.label = 'Talk to an Advisor'; btn.url = '#consultation' }
+        if (btn) { btn.label = 'Get Help From Advisor'; btn.url = '#consultation' }
       }
     },
     processSteps: (b) => {

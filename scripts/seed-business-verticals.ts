@@ -388,34 +388,40 @@ const run = async () => {
       ],
     },
     {
-      blockType: 'agricultureFeature', sectionId: 'skardu',
+      // The flagship card — same design as the home/hero Skardu card: image with
+      // the "Architectural visualisation" caption, status pill and the figures
+      // inside the card. Features, Nearby and the design partner render in the
+      // same card so the whole PDF spec lives in one block (no separate stats
+      // band, no duplication).
+      blockType: 'skarduHotelFeature', sectionId: 'skardu',
       eyebrow: 'Flagship project · Hospitality', heading: 'Skardu Riverside Hotel',
-      image: skarduImage, imageAlt: 'Architectural visualisation', imagePosition: 'right',
-      body: rich(
-        paragraph(text('A purpose-built luxury hotel on 40 kanals of riverside land in Skardu, Gilgit-Baltistan, where global hospitality standards meet the soul of Baltistan.')),
-        paragraph(text('Status: Design stage', 1)),
-        paragraph(text('Features', 1)),
-        bullets(['Luxury rooms', 'Balti-style signature huts', 'Riverside experience', 'Architecture inspired by local heritage']),
-        paragraph(text('Nearby', 1)),
-        bullets(['Shigar Valley', 'Gateway to K2 Base Camp', 'Sarfaranga Cold Desert', 'Deosai Plains', 'Sadpara Lake']),
-        paragraph(text('Designed by Abid Ali & Associates, led by Mr. Abid Ali Dada and Mr. Nayyar Ali Dada, under a formal MoU with Enrichers.')),
-      ),
-      buttons: [
-        { blockType: 'primaryButton', label: 'Explore the hotel', url: '/skardu-riverside-hotel/' },
-        { blockType: 'secondaryButton', label: 'Partner with us', url: '#consultation' },
+      image: skarduImage, imageCaption: 'Architectural visualisation',
+      body: 'A purpose-built luxury hotel on 40 kanals of riverside land in Skardu, Gilgit-Baltistan, where global hospitality standards meet the soul of Baltistan.',
+      status: 'Design stage',
+      features: [
+        { label: 'Luxury rooms' },
+        { label: 'Balti-style signature huts' },
+        { label: 'Riverside experience' },
+        { label: 'Architecture inspired by local heritage' },
       ],
-    },
-    {
-      blockType: 'statsBand', sectionId: 'skardu-stats',
-      eyebrow: 'Skardu Riverside Hotel', heading: 'The project in figures',
-      background: 'inverse',
-      stats: [
+      nearby: [
+        { label: 'Shigar Valley' },
+        { label: 'Gateway to K2 Base Camp' },
+        { label: 'Sarfaranga Cold Desert' },
+        { label: 'Deosai Plains' },
+        { label: 'Sadpara Lake' },
+      ],
+      designPartner: 'Designed by Abid Ali & Associates, led by Mr. Abid Ali Dada and Mr. Nayyar Ali Dada, under a formal MoU with Enrichers.',
+      facts: [
         { value: '40 kanal', label: 'Riverside land' },
         { value: '100+', label: 'Rooms planned' },
         { value: '6 km', label: 'From Skardu city' },
         { value: '20 km', label: 'From Skardu International Airport' },
       ],
-      footnote: 'Architectural visualisation. The project is at design stage.',
+      buttons: [
+        { blockType: 'primaryButton', label: 'Explore the hotel', url: '/skardu-riverside-hotel/' },
+        { blockType: 'secondaryButton', label: 'Partner with us', url: '#consultation' },
+      ],
     },
     {
       blockType: 'richTextBlock', sectionId: 'dubai',

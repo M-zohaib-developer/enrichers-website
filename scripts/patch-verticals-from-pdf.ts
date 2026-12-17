@@ -49,15 +49,13 @@ async function save(slug: string, page: any, message: string) {
     const nav = (page.layout as any[]).find((b) => b.blockType === 'sectionNavigation')
     if (!nav) console.warn('[real-estate] sectionNavigation block not found — skipping')
     else {
-      const labels = (nav.links as any[]).map((l) => l.label)
-      if (labels.includes('Lahore')) {
-        console.log('[real-estate] sub-nav already has Lahore — nothing to do')
-      } else {
-        const skarduIdx = nav.links.findIndex((l: any) => /skardu hotel/i.test(l.label))
-        const insertAt = skarduIdx >= 0 ? skarduIdx + 1 : nav.links.length
-        nav.links.splice(insertAt, 0, { label: 'Lahore', anchor: 'lahore', active: false })
-        await save('real-estate', page, `sub-nav: inserted Lahore at index ${insertAt}`)
-      }
+      // Do NOT add a "Lahore" sub-nav link: there is no #lahore section on the
+      // page (Lahore is mentioned only inside an FAQ answer), so the link was a
+      // dead anchor. Remove it if a previous run added it.
+      const before = (nav.links as any[]).length
+      nav.links = (nav.links as any[]).filter((l) => (l.anchor || '').toLowerCase() !== 'lahore' && (l.label || '').toLowerCase() !== 'lahore')
+      if (nav.links.length !== before) await save('real-estate', page, 'sub-nav: removed dead Lahore link')
+      else console.log('[real-estate] sub-nav has no Lahore link — nothing to do')
     }
   }
 }

@@ -6,6 +6,9 @@ import { imageAlt, imageSrc, type MediaValue } from './shared'
 
 const DEFAULT_ADVANCE_MS = 5000
 const MIN_ADVANCE_MS = 800
+// How long the depth/fade crossfade runs. Kept in sync with the Tailwind
+// `duration-[1100ms]` on each layer below — change both together.
+const TRANSITION_MS = 1100
 
 type Props = {
   images: MediaValue[]
@@ -20,24 +23,30 @@ type Props = {
   stripClassName?: string
   // Matches the single-image Image.sizes so Next picks the right source.
   sizes?: string
-  // Dark backgrounds need a lighter counter chip.
-  dotTone?: 'default' | 'inverse'
 }
 
 /**
  * The hero image box, showing several pictures in turn.
  *
- * Built on scroll snapping rather than a transform track, so a phone gets real
- * swiping from the browser with no touch handling of our own, and the scroll
- * position stays the single source of truth for which slide is showing. A
- * pointer drag maps directly onto that scroll position so a mouse can drag
- * the strip too — snap is switched off during the drag so the browser does
- * not fight it, then switched back on and a smooth `scrollTo` snaps to the
- * nearest slide on release.
+ * The slides are stacked on top of one another rather than laid out in a
+ * horizontal strip, so the change can be a depth crossfade instead of a slide:
+ * the incoming picture emerges from the background — it starts a touch smaller
+ * and transparent, then scales up to full size and fades in — while the
+ * outgoing picture drifts gently upward and fades away. Only opacity and
+ * transform animate, which the compositor handles smoothly with no reflow,
+ * flicker or layout jump.
  *
- * Autoplay stops the moment a pointer enters the slider, has focus inside,
- * is mid-drag, or the visitor has asked for reduced motion — and resumes
- * when the pointer leaves.
+ * The frame is NOT clipped: `object-contain` already keeps every slide whole
+ * inside the box, and the outgoing slide's small upward drift is allowed to
+ * extend past the frame while it fades, so no part of any image is ever cut
+ * off mid-transition. Only the two slides actually moving are promoted to
+ * their own compositor layer; the rest stay plain so the animation stays
+ * smooth even with several large images stacked.
+ *
+ * Autoplay stops the moment a pointer enters the slider, has focus inside, is
+ * mid-swipe, or the visitor has asked for reduced motion — and resumes when the
+ * pointer leaves. A horizontal swipe on touch advances to the next/previous
+ * slide.
  */
 export function HeroImageSlider({
   images,
@@ -46,192 +55,138 @@ export function HeroImageSlider({
   fit = 'contain',
   stripClassName,
   sizes = '(min-width: 1024px) 58vw, 100vw',
-  dotTone = 'default',
 }: Props) {
-  const stripRef = useRef<HTMLUListElement>(null)
-  const dragRef = useRef<{ startX: number; startScroll: number; pointerId: number | null; moved: boolean }>({
-    startX: 0,
-    startScroll: 0,
-    pointerId: null,
-    moved: false,
-  })
   const [active, setActive] = useState(0)
+  // The slide currently animating out. It gets the "lift up and fade" state
+  // for one transition, then drops back to the hidden resting state.
+  const [leaving, setLeaving] = useState<number | null>(null)
   const [paused, setPaused] = useState(false)
-  const [dragging, setDragging] = useState(false)
+  const leaveTimer = useRef<number | null>(null)
+  const swipe = useRef<{ x: number; id: number | null; moved: boolean }>({ x: 0, id: null, moved: false })
 
   const advanceMs = Math.max(
     MIN_ADVANCE_MS,
     typeof intervalMs === 'number' && intervalMs > 0 ? intervalMs : DEFAULT_ADVANCE_MS,
   )
 
-  const scrollToIndex = useCallback(
-    (index: number) => {
-      const strip = stripRef.current
-      if (!strip) return
-      const clamped = ((index % images.length) + images.length) % images.length
-      strip.scrollTo({ left: strip.clientWidth * clamped, behavior: 'smooth' })
+  const go = useCallback(
+    (next: number) => {
+      const target = ((next % images.length) + images.length) % images.length
+      setActive((current) => {
+        if (target === current) return current
+        // Mark the outgoing slide so it plays the upward-fade, then retire it
+        // to the hidden state once the transition has finished.
+        setLeaving(current)
+        if (leaveTimer.current) window.clearTimeout(leaveTimer.current)
+        leaveTimer.current = window.setTimeout(() => setLeaving(null), TRANSITION_MS)
+        return target
+      })
     },
     [images.length],
   )
 
-  // Derive the active position from where the strip actually sits, so a swipe,
-  // a drag and the timer all report the same slide.
-  useEffect(() => {
-    const strip = stripRef.current
-    if (!strip) return
-    let frame = 0
-    const onScroll = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        setActive(Math.round(strip.scrollLeft / Math.max(strip.clientWidth, 1)))
-      })
-    }
-    strip.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      cancelAnimationFrame(frame)
-      strip.removeEventListener('scroll', onScroll)
-    }
-  }, [])
+  useEffect(() => () => void (leaveTimer.current && window.clearTimeout(leaveTimer.current)), [])
 
   useEffect(() => {
-    if (paused || dragging || images.length < 2) return
+    if (paused || images.length < 2) return
     // `matchMedia` rather than a CSS-only guard: skipping the timer entirely is
     // the honest reading of "reduce motion", not animating the same change faster.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timer = window.setInterval(() => {
-      setActive((current) => {
-        const next = (current + 1) % images.length
-        scrollToIndex(next)
-        return next
-      })
-    }, advanceMs)
+    const timer = window.setInterval(() => go(active + 1), advanceMs)
     return () => window.clearInterval(timer)
-  }, [images.length, paused, dragging, scrollToIndex, advanceMs])
+  }, [active, images.length, paused, go, advanceMs])
 
-  const onPointerDown = (e: React.PointerEvent<HTMLUListElement>) => {
-    // Ignore right-click/middle-click so context menus still work.
+  const onPointerDown = (e: React.PointerEvent) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
-    const strip = stripRef.current
-    if (!strip) return
-    dragRef.current = { startX: e.clientX, startScroll: strip.scrollLeft, pointerId: e.pointerId, moved: false }
-    try {
-      strip.setPointerCapture(e.pointerId)
-    } catch {
-      // setPointerCapture can throw if the pointer was released in the same tick; safe to swallow.
-    }
-    // Snap pulls the strip back to the nearest slide mid-drag on some browsers,
-    // so we turn it off until release and snap manually to the resting slide.
-    strip.style.scrollSnapType = 'none'
-    setDragging(true)
+    swipe.current = { x: e.clientX, id: e.pointerId, moved: false }
     setPaused(true)
   }
 
-  const onPointerMove = (e: React.PointerEvent<HTMLUListElement>) => {
-    const state = dragRef.current
-    if (state.pointerId === null) return
-    const strip = stripRef.current
-    if (!strip) return
-    const dx = e.clientX - state.startX
-    if (Math.abs(dx) > 3) state.moved = true
-    strip.scrollLeft = state.startScroll - dx
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (swipe.current.id === null) return
+    if (Math.abs(e.clientX - swipe.current.x) > 4) swipe.current.moved = true
   }
 
-  const endDrag = (e: React.PointerEvent<HTMLUListElement>) => {
-    const state = dragRef.current
-    if (state.pointerId === null) return
-    const strip = stripRef.current
-    if (!strip) return
-    try {
-      strip.releasePointerCapture(state.pointerId)
-    } catch {
-      // Fine — capture may already be gone.
-    }
-    state.pointerId = null
-    // Restore snap first; `scrollTo({behavior:'smooth'})` then settles on the
-    // snap point naturally rather than jumping.
-    strip.style.scrollSnapType = ''
-    const idx = Math.round(strip.scrollLeft / Math.max(strip.clientWidth, 1))
-    setActive(idx)
-    strip.scrollTo({ left: idx * strip.clientWidth, behavior: 'smooth' })
-    setDragging(false)
-    // Honour pointerleave vs pointerup: if the pointer is still over the strip
-    // (a plain release), stay paused; mouseleave on the wrapper will unpause.
-    void e
+  const endSwipe = (e: React.PointerEvent) => {
+    if (swipe.current.id === null) return
+    const dx = e.clientX - swipe.current.x
+    swipe.current.id = null
+    // A deliberate horizontal flick (> 40px) steps the slider; smaller moves or
+    // a plain tap leave the current slide in place.
+    if (dx <= -40) go(active + 1)
+    else if (dx >= 40) go(active - 1)
+    // On touch there is no pointerleave, so release resumes autoplay directly.
+    if (e.pointerType !== 'mouse') setPaused(false)
   }
 
-  const strip =
+  const box =
     stripClassName ??
     'aspect-[4/3] min-h-[16rem] sm:min-h-[22rem] md:min-h-[28rem] lg:aspect-[5/4] lg:min-h-[34rem]'
   const multi = images.length > 1
+  const objectFit = fit === 'cover' ? 'object-cover' : 'object-contain'
 
   return (
     <div
-      className="relative"
-      // `aria-roledescription` without a timer-driven live region: the slides
-      // are decorative photographs, so announcing each change would be noise.
+      // No `overflow-hidden`: clipping the box was cutting the top off the
+      // outgoing slide as it drifted up. `object-contain` keeps each image
+      // whole, so letting the fading slide spill a few percent past the frame
+      // is harmless and removes the cut.
+      className={`relative rounded-sm ${multi ? 'touch-pan-y select-none' : ''} ${box}`}
+      // Decorative photographs: `aria-roledescription` without a live region, so
+      // announcing each change stays out of the screen-reader stream.
       role="group"
       aria-roledescription="carousel"
       aria-label={label}
       onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => {
-        setPaused(false)
-        setDragging(false)
-      }}
+      onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
+      onPointerDown={multi ? onPointerDown : undefined}
+      onPointerMove={multi ? onPointerMove : undefined}
+      onPointerUp={multi ? endSwipe : undefined}
+      onPointerCancel={multi ? endSwipe : undefined}
     >
-      <ul
-        ref={stripRef}
-        className={`flex snap-x snap-mandatory select-none overflow-x-auto overscroll-x-contain rounded-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-          multi ? (dragging ? 'cursor-grabbing' : 'cursor-grab') : ''
-        } ${strip}`}
-        onPointerDown={multi ? onPointerDown : undefined}
-        onPointerMove={multi ? onPointerMove : undefined}
-        onPointerUp={multi ? endDrag : undefined}
-        onPointerCancel={multi ? endDrag : undefined}
-      >
-        {images.map((image, index) => (
-          <li key={index} className="relative w-full shrink-0 snap-center snap-always">
+      {images.map((image, index) => {
+        const isActive = index === active
+        const isLeaving = index === leaving
+        // Active: full size, fully visible, on top. Leaving: lifted gently and
+        // faded, just below. Resting: sunk back into depth, invisible.
+        const state = isActive
+          ? 'z-20 translate-y-0 scale-100 opacity-100'
+          : isLeaving
+            ? 'z-10 -translate-y-[4%] scale-100 opacity-0'
+            : 'z-0 translate-y-0 scale-[0.96] opacity-0'
+        // Only the moving slides get a compositor layer; promoting every
+        // stacked image at once is what made the animation stutter.
+        const perf = isActive || isLeaving ? 'transform-gpu will-change-[opacity,scale,translate]' : ''
+        return (
+          <div
+            key={index}
+            aria-hidden={!isActive}
+            // Tailwind v4 maps `scale-*`/`translate-*` to the standalone `scale`
+            // and `translate` CSS properties, so they MUST be named in the
+            // transition — otherwise the fade animates but the depth and drift
+            // snap instantly, which read as a hard, un-smooth cut.
+            className={`absolute inset-0 transition-[opacity,scale,translate] duration-[1100ms] ease-out motion-reduce:transition-none ${perf} ${state}`}
+          >
             <Image
               src={imageSrc(image, '', 'xlarge')}
               alt={imageAlt(image, '')}
               fill
-              className={fit === 'cover' ? 'pointer-events-none object-cover' : 'pointer-events-none object-contain'}
+              className={`pointer-events-none ${objectFit}`}
               sizes={sizes}
-              // Only the first slide is part of the largest paint; preloading
-              // the rest would compete with it.
+              // Only the first slide is part of the largest paint; the rest load
+              // eagerly so a slide is never blank when it fades in.
               priority={index === 0}
-              // Quality 90 so the slider images render at close-to-source
-              // sharpness on retina displays rather than the Next default 75.
-              quality={90}
-              // The off-screen slides still have to load eagerly. They sit
-              // outside the viewport horizontally, so lazy loading never
-              // triggers until one is scrolled in — which is exactly when it is
-              // being shown, leaving an empty box for the length of the fetch.
-              // Every slide is on screen within a few seconds anyway.
               loading={index === 0 ? undefined : 'eager'}
-              // Suppress the browser's own image-drag ghost; the strip is what
-              // drags, not the picture.
+              // Quality 90 so the slider renders at close-to-source sharpness on
+              // retina displays rather than the Next default 75.
+              quality={90}
               draggable={false}
             />
-          </li>
-        ))}
-      </ul>
-
-      {multi && (
-        // A tiny, out-of-the-way counter — the arrows are gone per request but
-        // visitors still need a cue that more slides exist.
-        <span
-          aria-hidden="true"
-          className={`pointer-events-none absolute bottom-3 right-3 rounded-full px-2.5 py-1 text-caption font-semibold ${
-            dotTone === 'inverse'
-              ? 'bg-chrome-strong/15 text-chrome-strong'
-              : 'bg-chrome-strong/55 text-chrome-on-cta'
-          }`}
-        >
-          {active + 1} / {images.length}
-        </span>
-      )}
+          </div>
+        )
+      })}
     </div>
   )
 }

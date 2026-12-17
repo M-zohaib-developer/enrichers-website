@@ -115,9 +115,10 @@ const navItems = [
       {
         heading: 'Company',
         items: [
-          { label: 'Our Story', href: '/our-story/', description: 'Fourteen years of building regulated, research-led brokerage in Pakistan.' },
+          { label: 'About Us', href: '/about-us/', description: 'Fourteen years of building regulated, research-led brokerage in Pakistan.' },
           { label: 'Team', href: '/enrichers-team/', description: 'Advisors, research analysts and operators behind every Enrichers account.' },
-          { label: 'Vision & Mission', href: '/vision-mission/', description: 'Why Enrichers exists, and what we are building towards.' },
+          // Vision & Mission is not a standalone page — its content lives on
+          // /about-us (reached via the "About Us" item above). Removed per client feedback.
         ],
       },
       {
@@ -204,53 +205,15 @@ await upsertPage('financial-brokerage', 'Financial Brokerage', [
 ])
 
 /* Our Story — pulls About content */
-const about = (await payload.find({ collection: 'pages', where: { slug: { equals: 'about-us' } }, limit: 1, overrideAccess: true })).docs[0] as any
-const aboutHero = about?.layout?.find((b: any) => b.blockType === 'serviceHero')
-await upsertPage('our-story', 'Our Story', [
-  {
-    blockType: 'serviceHero',
-    theme: 'light',
-    eyebrow: 'About Enrichers',
-    heading: 'Our Story',
-    body: aboutHero?.body ?? 'Enrichers Investment Group has helped Pakistani investors reach their financial goals since 2011 — PSX brokerage first, PMEX second, then real estate, agriculture and advisory.',
-    primaryCta: { label: 'Meet the team', url: '/enrichers-team/' },
-  },
-  {
-    blockType: 'richTextBlock',
-    sectionId: 'founder',
-    eyebrow: 'From the founder',
-    heading: 'Message from the Chairman',
-    background: 'white',
-    showAccentBar: true,
-    body: richText([
-      { text: 'We built Enrichers to give retail Pakistani investors the same access, discipline and research-led decisions that institutional investors have taken for granted for decades.', bold: false },
-      { text: 'Fourteen years in, that mission has not changed — only the number of families whose wealth we help protect and grow.', bold: false },
-    ]),
-  },
-  { blockType: 'readyWhenYouAre', heading: 'Ready to begin?', body: 'Book a conversation with one of our advisors.', primaryCta: { label: 'Book a Consultation', url: '/contact-us/#consultation' } },
-])
+/* /our-story is no longer a standalone page — it was an orphaned subset of
+   /about-us (redirected there via next.config.ts) and has been removed. The
+   About menu points straight at /about-us/. See
+   scripts/consolidate-our-story.ts. */
 
-/* Vision & Mission — two-column via two richTextBlocks */
-await upsertPage('vision-mission', 'Vision & Mission', [
-  {
-    blockType: 'serviceHero',
-    theme: 'light',
-    eyebrow: 'What drives us',
-    heading: 'Vision & Mission',
-    body: 'Why Enrichers exists, and what we are building towards.',
-  },
-  {
-    blockType: 'richTextBlock', sectionId: 'vision', eyebrow: 'Vision',
-    heading: 'Converting intent into real wealth', background: 'white', showAccentBar: true,
-    body: richText([{ text: 'To be Pakistan’s most trusted investment partner — the firm families turn to first when they move from saving to investing.' }]),
-  },
-  {
-    blockType: 'richTextBlock', sectionId: 'mission', eyebrow: 'Mission',
-    heading: 'Research-led access, honestly priced', background: 'gradient', showAccentBar: true,
-    body: richText([{ text: 'Give every Pakistani investor direct access to PSX and PMEX markets, backed by advisors who are paid to be right, not to churn.' }]),
-  },
-  { blockType: 'readyWhenYouAre', heading: 'Ready to begin?', primaryCta: { label: 'Open an account', url: '/open-account/' } },
-])
+/* Vision & Mission is no longer a standalone page. Its content (vision,
+   mission, founder statement, core values) lives on /about-us only — the
+   duplicate page was removed per client feedback. See
+   scripts/remove-vision-mission-page.ts. */
 
 /* Split glossary: build fresh PSX + PMEX pages (point to /financial-glossary/
    for full term list until the split content is authored). */

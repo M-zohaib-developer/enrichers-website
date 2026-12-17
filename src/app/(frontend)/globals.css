@@ -101,7 +101,7 @@
  * re-points these; everything downstream follows automatically.
  * -------------------------------------------------------------------------- */
 :root {
-  --ds-background: var(--e-neutral-25);
+  --ds-background: var(--e-sky-50); /* page background — the colours-PDF light blue */
   --ds-surface: var(--e-neutral-0);
   --ds-surface-sunken: var(--e-neutral-50);
   --ds-surface-inverse: var(--e-midnight-900);

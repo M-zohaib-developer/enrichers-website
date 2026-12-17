@@ -73,6 +73,11 @@ const nextConfig: NextConfig = {
       { source: '/mt5-app/', destination: '/download-metatrader-5-for-your-device', permanent: true },
       { source: '/our-story', destination: '/about-us', permanent: true },
       { source: '/our-story/', destination: '/about-us', permanent: true },
+      // Vision & Mission is no longer a standalone page — the content lives on
+      // /about-us (client feedback: it was duplicated across both). Redirect so
+      // old links + the router cache roll over to the single source.
+      { source: '/vision-mission', destination: '/about-us', permanent: true },
+      { source: '/vision-mission/', destination: '/about-us', permanent: true },
       // Business verticals merged under a single page. Arid Land Development is
       // now part of Agriculture; Tourism & Hospitality now part of Real Estate.
       { source: '/arid-land-development', destination: '/agriculture', permanent: true },

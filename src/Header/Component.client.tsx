@@ -5,6 +5,7 @@ import NextLink from 'next/link'
 import { usePathname } from 'next/navigation'
 
 import { Logo } from '@/components/Logo'
+import { LeadCaptureModal } from '@/components/LeadCaptureModal'
 import { RiskNotice } from './RiskNotice'
 import {
   ArrowRightIcon,
@@ -83,6 +84,9 @@ const featureOf = (item: NavItem) =>
 export function HeaderClient({ data }: { data: HeaderType }) {
   const [openMega, setOpenMega] = useState<number | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  // The Login CTA opens a lead-capture modal instead of navigating — it
+  // collects name/phone/email and saves a profile (see LeadCaptureModal).
+  const [leadOpen, setLeadOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
   const pathname = usePathname()
 
@@ -235,11 +239,11 @@ export function HeaderClient({ data }: { data: HeaderType }) {
           {/* ml-auto also sits here so the cluster stays right-aligned once the
             nav is hidden; at lg the nav owns the push and this drops to 8px. */}
           <div className="ml-auto flex items-center gap-2 lg:ml-2">
-            {loginCta?.label && loginCta?.url ? (
+            {loginCta?.label ? (
               <span className="hidden sm:inline-flex">
-                <NextLink href={loginCta.url} className={loginCtaClass}>
+                <button type="button" onClick={() => setLeadOpen(true)} className={loginCtaClass}>
                   {loginCta.label}
-                </NextLink>
+                </button>
               </span>
             ) : null}
             <span className="hidden sm:inline-flex">
@@ -434,10 +438,17 @@ export function HeaderClient({ data }: { data: HeaderType }) {
             </nav>
 
             <div className="grid gap-2 border-t border-chrome-hairline p-(--gutter)">
-              {loginCta?.label && loginCta?.url ? (
-                <NextLink href={loginCta.url} className={`${loginCtaClass} w-full`}>
+              {loginCta?.label ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false)
+                    setLeadOpen(true)
+                  }}
+                  className={`${loginCtaClass} w-full`}
+                >
                   {loginCta.label}
-                </NextLink>
+                </button>
               ) : null}
               <NextLink href={cta.url!} className={`${ctaClass} w-full`}>
                 {cta.label}
@@ -446,6 +457,8 @@ export function HeaderClient({ data }: { data: HeaderType }) {
           </div>
         )}
       </header>
+
+      <LeadCaptureModal open={leadOpen} onClose={() => setLeadOpen(false)} />
     </>
   )
 }

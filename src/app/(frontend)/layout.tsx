@@ -5,6 +5,7 @@ import './globals.css'
 import { Header } from '@/Header/Component'
 import { Footer } from '@/Footer/Component'
 import { WhatsAppFloat } from '@/components/WhatsAppFloat'
+import { SitePopups } from '@/components/SitePopups'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { SITE_TITLE_FALLBACK, SITE_NAME_FALLBACK } from '@/utilities/siteTitle'
@@ -150,6 +151,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         <main className="page-blocks">{children}</main>
         <Footer />
         <WhatsAppFloat />
+        <SitePopups />
       </body>
     </html>
   )

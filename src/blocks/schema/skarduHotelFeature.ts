@@ -5,6 +5,11 @@ export const skarduHotelFeature: Block = {
   labels: { singular: 'Skardu Riverside Hotel Feature', plural: 'Skardu Riverside Hotel Features' },
   fields: [
     {
+      name: 'sectionId',
+      type: 'text',
+      admin: { description: 'Anchor id for in-page links (e.g. "skardu"). Leave blank if the section is not linked to.' },
+    },
+    {
       name: 'background',
       type: 'select',
       defaultValue: 'default',
@@ -24,6 +29,25 @@ export const skarduHotelFeature: Block = {
       type: 'text',
       defaultValue: 'Design Stage',
       admin: { description: 'Shown as "Status: <value>". Leave blank to hide.' },
+    },
+    {
+      name: 'features',
+      type: 'array',
+      labels: { singular: 'Feature', plural: 'Features' },
+      admin: { description: 'Shown as a labelled row of chips. Leave empty to hide.' },
+      fields: [{ name: 'label', type: 'text' }],
+    },
+    {
+      name: 'nearby',
+      type: 'array',
+      labels: { singular: 'Nearby place', plural: 'Nearby' },
+      admin: { description: 'Shown as a labelled row of chips. Leave empty to hide.' },
+      fields: [{ name: 'label', type: 'text' }],
+    },
+    {
+      name: 'designPartner',
+      type: 'textarea',
+      admin: { description: 'Shown as a "Design partner:" line under the chips. Leave blank to hide.' },
     },
     {
       name: 'image', type: 'upload', relationTo: 'media',

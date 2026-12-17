@@ -56,7 +56,7 @@ function htmlToText(html: string): string {
 }
 
 /** Convert Payload Lexical rich text (or a plain string) to HTML. */
-function richToHtml(node: unknown): string {
+export function richToHtml(node: unknown): string {
   if (!node) return ''
   if (typeof node === 'string') return `<p>${node.replace(/\n/g, '<br>')}</p>`
   const root = (node as any)?.root
@@ -72,9 +72,17 @@ function richToHtml(node: unknown): string {
           return t
         }
         if (c?.type === 'linebreak') return '<br>'
-        if (c?.type === 'link') {
-          const url = c?.fields?.url || '#'
-          return `<a href="${url}" style="color:#1c95d0">${renderChildren(c.children || [])}</a>`
+        // `link` is a manual link; `autolink` is what Lexical creates when a
+        // visitor types a bare email or URL. Both carry the target in
+        // fields.url — render them the same so an auto-linked address shows as a
+        // clickable mailto/link instead of being dropped or printed as raw text.
+        if (c?.type === 'link' || c?.type === 'autolink') {
+          const inner = renderChildren(c.children || [])
+          let url = c?.fields?.url || ''
+          // A bare email with no scheme → make it a mailto so it's clickable.
+          if (!url && looksLikeEmail(inner)) url = `mailto:${inner}`
+          if (!url) url = '#'
+          return `<a href="${url}" style="color:#1c95d0">${inner}</a>`
         }
         if (c?.type === 'paragraph') return `<p>${renderChildren(c.children || [])}</p>`
         if (c?.type === 'heading') {
@@ -94,7 +102,7 @@ function richToHtml(node: unknown): string {
 }
 
 /** Replace {{field_name}} and {{*:table}} placeholders using the submission rows. */
-function applyPlaceholders(html: string, rows: Array<{ field: string; value: unknown }>): string {
+export function applyPlaceholders(html: string, rows: Array<{ field: string; value: unknown }>): string {
   const map = new Map<string, string>()
   for (const r of rows) {
     const v = Array.isArray(r.value) ? r.value.join(', ') : String(r.value ?? '')

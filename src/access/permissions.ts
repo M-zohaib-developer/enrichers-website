@@ -207,6 +207,7 @@ export const SETTINGS_TABS = [
   { id: 'identity', label: 'Site Identity' },
   { id: 'seo', label: 'SEO & Analytics' },
   { id: 'youtube', label: 'YouTube' },
+  { id: 'popups', label: 'Pop-ups' },
 ] as const
 
 export type SettingsTabId = (typeof SETTINGS_TABS)[number]['id']

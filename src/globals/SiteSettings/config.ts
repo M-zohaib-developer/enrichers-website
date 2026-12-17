@@ -351,10 +351,144 @@ export const SiteSettings: GlobalConfig = {
             },
           ],
         },
+        {
+          id: 'tab-popups',
+          admin: { condition: settingsTabVisible('popups') },
+          label: 'Pop-ups',
+          description:
+            'Two timed pop-ups that float over every page: a newsletter sign-up and an investment-enquiry form. Each one shows a form you build in the Forms collection, after a delay you set here. Submissions land in Form Submissions (and are emailed) exactly like any other form.',
+          fields: [
+            {
+              name: 'newsletterPopup',
+              type: 'group',
+              label: 'Newsletter pop-up',
+              fields: popupGroupFields({
+                defaultHeading: 'Stay Ahead of the Market.',
+                defaultBody:
+                  'Get the latest market insights, investment research, financial news and updates delivered straight to your inbox.',
+                defaultConsent:
+                  'By subscribing, you agree to receive email communications from Enrichers Investment Group. You can unsubscribe at any time.',
+                defaultDelay: 20,
+              }),
+            },
+            {
+              name: 'enquiryPopup',
+              type: 'group',
+              label: 'Enquiry pop-up',
+              fields: popupGroupFields({
+                defaultHeading: "Let's Talk About Your Investment Goals.",
+                defaultBody:
+                  'Interested in exploring investment opportunities? Share your details and our representative will get in touch.',
+                defaultConsent:
+                  'By submitting, you agree to be contacted by an Enrichers representative regarding your enquiry.',
+                defaultDelay: 45,
+              }),
+            },
+          ],
+        },
       ],
     },
   ],
   hooks: {
     afterChange: [revalidateSettings],
   },
+}
+
+/**
+ * The fields shared by both pop-ups. The editor picks an existing form from the
+ * Forms collection and sets the delay; everything else has a sensible default
+ * so a pop-up works the moment it is switched on.
+ */
+function popupGroupFields({
+  defaultHeading,
+  defaultBody,
+  defaultConsent,
+  defaultDelay,
+}: {
+  defaultHeading: string
+  defaultBody: string
+  defaultConsent: string
+  defaultDelay: number
+}): GlobalConfig['fields'] {
+  return [
+    {
+      name: 'enabled',
+      type: 'checkbox',
+      label: 'Show this pop-up',
+      defaultValue: false,
+      admin: { description: 'Turn on once a form is selected below.' },
+    },
+    {
+      name: 'form',
+      type: 'relationship',
+      relationTo: 'forms',
+      label: 'Form to show',
+      admin: {
+        description:
+          'Pick a form you built in the Forms collection. Its fields render inside the pop-up and submissions are saved to Form Submissions.',
+        condition: (data, siblingData) => Boolean(siblingData?.enabled),
+      },
+    },
+    {
+      name: 'delaySeconds',
+      type: 'number',
+      label: 'Show after (seconds)',
+      defaultValue: defaultDelay,
+      min: 0,
+      admin: {
+        description: 'How long a visitor is on the site before the pop-up appears. 0 shows it immediately.',
+        condition: (data, siblingData) => Boolean(siblingData?.enabled),
+      },
+    },
+    {
+      name: 'frequency',
+      type: 'select',
+      label: 'How often to show',
+      defaultValue: 'once',
+      options: [
+        { label: 'Once per visitor (remembered forever)', value: 'once' },
+        { label: 'Once per browsing session', value: 'session' },
+        { label: 'Every page load', value: 'always' },
+      ],
+      admin: {
+        description: 'After a visitor closes or submits the pop-up, when may it appear again?',
+        condition: (data, siblingData) => Boolean(siblingData?.enabled),
+      },
+    },
+    {
+      name: 'eyebrow',
+      type: 'text',
+      label: 'Small label (above the heading)',
+      defaultValue: 'ENRICHERS INVESTMENT GROUP',
+      admin: { condition: (data, siblingData) => Boolean(siblingData?.enabled) },
+    },
+    {
+      name: 'heading',
+      type: 'text',
+      label: 'Heading',
+      defaultValue: defaultHeading,
+      admin: { condition: (data, siblingData) => Boolean(siblingData?.enabled) },
+    },
+    {
+      name: 'body',
+      type: 'textarea',
+      label: 'Sub-text',
+      defaultValue: defaultBody,
+      admin: { condition: (data, siblingData) => Boolean(siblingData?.enabled) },
+    },
+    {
+      name: 'consentText',
+      type: 'textarea',
+      label: 'Consent line (below the button)',
+      defaultValue: defaultConsent,
+      admin: { condition: (data, siblingData) => Boolean(siblingData?.enabled) },
+    },
+    {
+      name: 'dismissLabel',
+      type: 'text',
+      label: 'Dismiss link text',
+      defaultValue: 'Maybe Later',
+      admin: { condition: (data, siblingData) => Boolean(siblingData?.enabled) },
+    },
+  ]
 }

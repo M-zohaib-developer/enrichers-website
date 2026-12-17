@@ -1,8 +1,28 @@
 import Image from 'next/image'
 import { bandClass, Buttons, Eyebrow, imageAlt, imageSrc, type BlockData } from './shared'
+
+type Chip = { label?: string | null }
+
+// A labelled row of pill chips — same treatment as agricultureFeature, so the
+// Features/Nearby lists look consistent across the site.
+function ChipRow({ heading, chips }: { heading: string; chips?: Chip[] | null }) {
+  const items = (chips || []).filter((c) => c?.label)
+  if (items.length === 0) return null
+  return (
+    <div className="mt-5">
+      <p className="text-caption mb-2 font-semibold uppercase tracking-[0.1em] text-text-muted">{heading}</p>
+      <ul className="flex flex-wrap gap-2">
+        {items.map((chip, i) => (
+          <li key={i} className="rounded-full border border-border-strong bg-surface px-3 py-1 text-caption font-semibold text-text-secondary">{chip.label}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export function SkarduHotelFeature({ data }: { data: BlockData }) {
   return (
-    <section className={`${bandClass(data.background)} py-(--section-y)`}>
+    <section id={data.sectionId || undefined} className={`${bandClass(data.background)} py-(--section-y)`}>
       <div className="container-x">
         {/* One card, one link. The border and background belong to the card,
             not to container-x, and the two halves sit flush with no gap —
@@ -33,6 +53,14 @@ export function SkarduHotelFeature({ data }: { data: BlockData }) {
             {data.status ? (
               <p className="text-caption mt-4 inline-flex w-fit items-center gap-2 rounded-sm bg-surface-sunken px-3 py-1 font-semibold text-text-secondary">
                 Status: {data.status}
+              </p>
+            ) : null}
+            <ChipRow heading="Features" chips={data.features} />
+            <ChipRow heading="Nearby" chips={data.nearby} />
+            {data.designPartner ? (
+              <p className="text-caption mt-5 text-text-muted">
+                <span className="font-semibold text-text-secondary">Design partner: </span>
+                {data.designPartner}
               </p>
             ) : null}
             {/* mt-auto pins the stats to the bottom of the taller column. */}

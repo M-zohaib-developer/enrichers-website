@@ -72,7 +72,6 @@ export function GroupBusinessExplorer({ data }: { data: BlockData }) {
                   fit="contain"
                   stripClassName="aspect-[4/5] w-full"
                   sizes="(min-width: 1024px) 340px, 50vw"
-                  dotTone="inverse"
                 />
               </div>
             ) : (
