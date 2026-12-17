@@ -944,12 +944,23 @@ $eig-line-soft: #e2ebf5;
     }
   }
 
+  /* Shared by the card's <a> (full Media list) and its <button> (picker drawer),
+     so both look identical — the button resets strip native control styling. */
   &__link {
+    appearance: none;
+    background: transparent;
+    border: 0;
     color: inherit;
+    cursor: pointer;
     display: flex;
     flex-direction: column;
+    font: inherit;
     height: 100%;
+    margin: 0;
+    padding: 0;
+    text-align: inherit;
     text-decoration: none;
+    width: 100%;
 
     /* The whole card is one link, so the ring goes here rather than on the
        card — matches the block card's own focus treatment. */

@@ -77,14 +77,10 @@ export function GroupBusinessExplorer({ data }: { data: BlockData }) {
             ) : (
               <div className="theme-inverse relative hidden aspect-[4/5] place-items-center overflow-hidden rounded-sm md:grid">
                 {imageSrc(panelImage) ? (
-                  <>
-                    {/* Blurred copy of the same image fills the frame so the
-                        whole subject (contained above) sits on a tinted
-                        backdrop that always matches the photo, instead of a
-                        flat navy panel that reads as "letterboxing". */}
-                    <Image src={imageSrc(panelImage, '', 'large')} alt="" aria-hidden="true" fill className="scale-110 object-cover blur-xl opacity-60" sizes="(min-width: 1024px) 340px, 50vw" />
-                    <Image src={imageSrc(panelImage, '', 'large')} alt={imageAlt(panelImage, item.title || 'Business')} fill className="relative object-contain p-2" sizes="(min-width: 1024px) 340px, 50vw" quality={90} />
-                  </>
+                  /* The whole photo is shown (object-contain) with an even gap
+                     on every side, sitting directly on the flat navy panel — a
+                     clean mat instead of the blurred frame it used to have. */
+                  <Image src={imageSrc(panelImage, '', 'large')} alt={imageAlt(panelImage, item.title || 'Business')} fill className="object-contain p-4" sizes="(min-width: 1024px) 340px, 50vw" quality={90} />
                 ) : (
                   <>
                     <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none"><defs><pattern id={`${uid}-lattice`} width="34.64" height="20" patternUnits="userSpaceOnUse"><path d="M0 0L34.64 20M0 20L34.64 0M0 0V20M17.32 0V20" stroke="var(--ds-chrome-strong)" strokeOpacity="0.08" strokeWidth=".8" fill="none" /></pattern></defs><rect width="100%" height="100%" fill={`url(#${uid}-lattice)`} /></svg>

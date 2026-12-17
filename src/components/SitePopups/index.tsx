@@ -19,6 +19,7 @@ type PopupGroup = {
 type SettingsShape = {
   newsletterPopup?: PopupGroup | null
   enquiryPopup?: PopupGroup | null
+  popupsShowOnAllPages?: boolean | null
 }
 
 /** Build a client-ready config only when the pop-up is enabled AND its form is populated. */
@@ -58,5 +59,5 @@ export async function SitePopups() {
   ].filter(Boolean) as PopupConfig[]
 
   if (popups.length === 0) return null
-  return <SitePopupsClient popups={popups} />
+  return <SitePopupsClient popups={popups} showOnAllPages={Boolean(settings.popupsShowOnAllPages)} />
 }

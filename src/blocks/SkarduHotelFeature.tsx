@@ -28,13 +28,28 @@ export function SkarduHotelFeature({ data }: { data: BlockData }) {
             not to container-x, and the two halves sit flush with no gap —
             padding lives on the text column so the image reaches the edge. */}
         <div className="group grid overflow-hidden rounded-sm border border-border bg-surface md:grid-cols-2">
-          <figure className="relative overflow-hidden bg-surface-sunken">
+          {/* Two looks, chosen per page by the `imageFillHeight` toggle:
+              • default — the photo keeps its own 4:3/5:4 shape, centered, so it
+                never becomes a tall over-cropped strip; the sunken frame shows
+                as a slim band above/below when the text side is taller.
+              • fill — the photo covers the full card height (cropped to fit).
+                On mobile it still falls back to 4:3 so it has a height to
+                render against (the column isn't matched to the text there). */}
+          <figure
+            className={`relative overflow-hidden bg-surface-sunken ${
+              data.imageFillHeight ? 'md:h-full' : 'flex items-center'
+            }`}
+          >
             <Image
               src={imageSrc(data.image, '/brand/skardu-hotel.webp')}
               alt={imageAlt(data.image, 'Skardu Riverside Hotel')}
               width={1200}
               height={900}
-              className="h-full w-full object-cover"
+              className={
+                data.imageFillHeight
+                  ? 'aspect-[4/3] w-full object-cover md:aspect-auto md:h-full'
+                  : 'aspect-[4/3] w-full object-cover md:aspect-[5/4]'
+              }
               sizes="(min-width: 768px) 50vw, 100vw"
             />
             {data.imageCaption ? (

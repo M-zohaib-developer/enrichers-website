@@ -55,9 +55,23 @@ export const skarduHotelFeature: Block = {
         components: {
           Description: {
             path: '@/fields/ImageGuide#ImageGuide',
-            clientProps: { size: '1200 × 900', ratio: 1.33, hint: 'Architectural render or site photography' },
+            clientProps: {
+              size: '1200 × 900',
+              ratio: 1.33,
+              hint: 'Architectural render or site photography. If you turn on "Fill full card height" below, upload a taller image instead, e.g. 1200 × 1600.',
+            },
           },
         },
+      },
+    },
+    {
+      name: 'imageFillHeight',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Fill full card height',
+      admin: {
+        description:
+          'Off (default): the photo keeps its shape and sits centered, with a slim band above/below when the text side is taller. On: the photo covers the full height of the card (cropped to fit) — upload a taller image for this (see the size note above).',
       },
     },
     {

@@ -998,6 +998,10 @@ export interface Page {
         designPartner?: string | null;
         image?: (number | null) | Media;
         /**
+         * Off (default): the photo keeps its shape and sits centered, with a slim band above/below when the text side is taller. On: the photo covers the full height of the card (cropped to fit) — upload a taller image for this (see the size note above).
+         */
+        imageFillHeight?: boolean | null;
+        /**
          * Overlaid on the bottom of the image. Leave blank to hide the caption.
          */
         imageCaption?: string | null;
@@ -3389,6 +3393,7 @@ export interface PagesSelect<T extends boolean = true> {
                   };
               designPartner?: T;
               image?: T;
+              imageFillHeight?: T;
               imageCaption?: T;
               facts?:
                 | T
@@ -5052,6 +5057,10 @@ export interface SiteSetting {
    * Create a key at console.cloud.google.com → enable "YouTube Data API v3" → Credentials → API key. Restrict the key to YouTube Data API v3. Stored in the database, admin-only.
    */
   youtubeApiKey?: string | null;
+  /**
+   * Off (default): the pop-ups appear only on the home page. On: they appear on every page of the site.
+   */
+  popupsShowOnAllPages?: boolean | null;
   newsletterPopup?: {
     /**
      * Turn on once a form is selected below.
@@ -5066,7 +5075,7 @@ export interface SiteSetting {
      */
     delaySeconds?: number | null;
     /**
-     * After a visitor closes or submits the pop-up, when may it appear again?
+     * How a plain close behaves. "Once per browsing session" hides it until the browser is closed (it returns on a future visit); "Once per visitor" hides it for a year; "Every page load" keeps showing it after a close. Either way, submitting the form or ticking "Don't show this again" always hides it permanently. Saved in a cookie.
      */
     frequency?: ('once' | 'session' | 'always') | null;
     eyebrow?: string | null;
@@ -5089,7 +5098,7 @@ export interface SiteSetting {
      */
     delaySeconds?: number | null;
     /**
-     * After a visitor closes or submits the pop-up, when may it appear again?
+     * How a plain close behaves. "Once per browsing session" hides it until the browser is closed (it returns on a future visit); "Once per visitor" hides it for a year; "Every page load" keeps showing it after a close. Either way, submitting the form or ticking "Don't show this again" always hides it permanently. Saved in a cookie.
      */
     frequency?: ('once' | 'session' | 'always') | null;
     eyebrow?: string | null;
@@ -5387,6 +5396,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   youtubeChannelId?: T;
   youtubeCacheMinutes?: T;
   youtubeApiKey?: T;
+  popupsShowOnAllPages?: T;
   newsletterPopup?:
     | T
     | {

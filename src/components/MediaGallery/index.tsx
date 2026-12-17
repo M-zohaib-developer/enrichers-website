@@ -1,5 +1,6 @@
 import type { BeforeListTableServerProps } from 'payload'
 
+import { GalleryCard, type GalleryItem } from './GalleryCard'
 import ListToggle from './ListToggle'
 
 /**
@@ -33,24 +34,6 @@ type MediaDoc = {
   sizes?: null | Record<string, { url?: null | string } | null>
   url?: null | string
   width?: null | number
-}
-
-type GalleryItem = {
-  alt: string
-  filename: string
-  filesize: null | number
-  height: null | number
-  id: number | string
-  isImage: boolean
-  thumbnailUrl: null | string
-  width: null | number
-}
-
-const sizeLabel = (bytes: null | number): string => {
-  if (!bytes) return ''
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
 const baseClass = 'media-gallery'
@@ -97,42 +80,7 @@ const MediaGallery = ({ data }: BeforeListTableServerProps) => {
 
       <ul className={`${baseClass}__grid`}>
         {items.map((item) => (
-          <li className={`${baseClass}__card`} key={item.id}>
-            <a className={`${baseClass}__link`} href={`/admin/collections/media/${item.id}`}>
-              <span className={`${baseClass}__frame`}>
-                {item.thumbnailUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- next/image
-                  // does not run in the Payload admin bundle; these are already
-                  // 300px thumbnails.
-                  <img
-                    alt={item.alt || item.filename}
-                    className={`${baseClass}__img`}
-                    loading="lazy"
-                    src={item.thumbnailUrl}
-                  />
-                ) : (
-                  <span className={`${baseClass}__doc`}>PDF</span>
-                )}
-              </span>
-
-              <span className={`${baseClass}__meta`}>
-                {item.alt ? (
-                  <span className={`${baseClass}__alt`}>{item.alt}</span>
-                ) : (
-                  <span className={`${baseClass}__alt ${baseClass}__alt--missing`}>
-                    No description — add one
-                  </span>
-                )}
-                <span className={`${baseClass}__file`}>{item.filename}</span>
-                <span className={`${baseClass}__dims`}>
-                  {item.isImage && item.width && item.height
-                    ? `${item.width} × ${item.height}`
-                    : 'Document'}
-                  {item.filesize ? ` · ${sizeLabel(item.filesize)}` : ''}
-                </span>
-              </span>
-            </a>
-          </li>
+          <GalleryCard baseClass={baseClass} item={item} key={item.id} />
         ))}
       </ul>
     </div>
