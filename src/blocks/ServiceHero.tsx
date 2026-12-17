@@ -174,7 +174,7 @@ export function ServiceHero({ data }: { data: BlockData }) {
       )
     }
     return (
-      <section className={`theme-surface ${data.showBottomBorder === false ? '' : 'border-b border-border'}`}>
+      <section className="theme-surface">
         <div className="container-x py-8 md:py-12">
           <div className={slides.length > 0 ? 'grid gap-10 lg:grid-cols-2 lg:items-center' : undefined}>
             <div>

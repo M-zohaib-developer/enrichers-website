@@ -2,9 +2,9 @@
  * Seeds the two pop-up forms in the Forms collection and points the
  * Settings → Pop-ups config at them:
  *
- *   1. "Newsletter Signup"   — a single email field (newsletter pop-up)
+ *   1. "Newsletter Signup"   — a single email field (5s newsletter pop-up)
  *   2. "Investment Enquiry"  — Full Name, Contact Number, Preferred Market
- *                              (PSX / PMEX / Both) for the 45s enquiry pop-up
+ *                              (PSX / PMEX / Both) for the 30s enquiry pop-up
  *
  * Submissions go to Form Submissions and fire the branded notification email,
  * exactly like every other form. Safe to re-run — forms are matched by title.
@@ -78,8 +78,10 @@ const run = async () => {
       newsletterPopup: {
         enabled: true,
         form: newsletterForm.id,
-        delaySeconds: 20,
-        frequency: 'once',
+        delaySeconds: 5,
+        // A plain close reappears on the next refresh; only submitting the form
+        // or ticking "Don't show again" hides it permanently.
+        frequency: 'always',
         eyebrow: 'ENRICHERS INVESTMENT GROUP',
         heading: 'Stay Ahead of the Market.',
         body: 'Get the latest market insights, investment research, financial news and updates delivered straight to your inbox.',
@@ -90,8 +92,10 @@ const run = async () => {
       enquiryPopup: {
         enabled: true,
         form: enquiryForm.id,
-        delaySeconds: 45,
-        frequency: 'once',
+        delaySeconds: 30,
+        // A plain close reappears on the next refresh; only submitting the form
+        // or ticking "Don't show again" hides it permanently.
+        frequency: 'always',
         eyebrow: 'ENRICHERS INVESTMENT GROUP',
         heading: "Let's Talk About Your Investment Goals.",
         body: 'Interested in exploring investment opportunities? Share your details and our representative will get in touch.',

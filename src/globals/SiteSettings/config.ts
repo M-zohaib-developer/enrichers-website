@@ -356,8 +356,18 @@ export const SiteSettings: GlobalConfig = {
           admin: { condition: settingsTabVisible('popups') },
           label: 'Pop-ups',
           description:
-            'Two timed pop-ups that float over every page: a newsletter sign-up and an investment-enquiry form. Each one shows a form you build in the Forms collection, after a delay you set here. Submissions land in Form Submissions (and are emailed) exactly like any other form.',
+            'Two timed pop-ups: a newsletter sign-up and an investment-enquiry form. Each one shows a form you build in the Forms collection, after a delay you set here. Submissions land in Form Submissions (and are emailed) exactly like any other form.',
           fields: [
+            {
+              name: 'popupsShowOnAllPages',
+              type: 'checkbox',
+              label: 'Show pop-ups on all pages',
+              defaultValue: false,
+              admin: {
+                description:
+                  'Off (default): the pop-ups appear only on the home page. On: they appear on every page of the site.',
+              },
+            },
             {
               name: 'newsletterPopup',
               type: 'group',
@@ -368,7 +378,7 @@ export const SiteSettings: GlobalConfig = {
                   'Get the latest market insights, investment research, financial news and updates delivered straight to your inbox.',
                 defaultConsent:
                   'By subscribing, you agree to receive email communications from Enrichers Investment Group. You can unsubscribe at any time.',
-                defaultDelay: 20,
+                defaultDelay: 5,
               }),
             },
             {
@@ -381,7 +391,7 @@ export const SiteSettings: GlobalConfig = {
                   'Interested in exploring investment opportunities? Share your details and our representative will get in touch.',
                 defaultConsent:
                   'By submitting, you agree to be contacted by an Enrichers representative regarding your enquiry.',
-                defaultDelay: 45,
+                defaultDelay: 30,
               }),
             },
           ],
@@ -451,7 +461,8 @@ function popupGroupFields({
         { label: 'Every page load', value: 'always' },
       ],
       admin: {
-        description: 'After a visitor closes or submits the pop-up, when may it appear again?',
+        description:
+          'How a plain close behaves. "Once per browsing session" hides it until the browser is closed (it returns on a future visit); "Once per visitor" hides it for a year; "Every page load" keeps showing it after a close. Either way, submitting the form or ticking "Don\'t show this again" always hides it permanently. Saved in a cookie.',
         condition: (data, siblingData) => Boolean(siblingData?.enabled),
       },
     },

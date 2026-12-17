@@ -93,6 +93,23 @@ const PLACEMENTS: Placement[] = [
       'AiBi Management Consultancies': 'vertical-aibi-book.webp',
     },
   },
+  // Strategic Partner → "Seven businesses to refer into" explorer. Each tab's
+  // portrait panel gets the picture that matches that business, reusing the
+  // same brand assets the individual business pages already carry.
+  {
+    slug: 'strategicpartner',
+    blockType: 'groupBusinessExplorer',
+    field: 'items',
+    byLabel: {
+      'Stock Broking': 'psx-laptop.webp',
+      'Commodity Brokerage': 'commodities-basket.webp',
+      'Business Brokerage': 'meeting-table-hex.webp',
+      'Arid Land Development': 'hero-slider-arid-land.webp',
+      Agriculture: 'vertical-agriculture-plantation.webp',
+      'Agriculture Research Centre': 'vertical-aibi-book.webp',
+      'Tourism & Hospitality': 'dubai-skyline.webp',
+    },
+  },
 
   { slug: 'stock-broking', blockType: 'serviceHero', field: 'heroImage', asset: 'psx-laptop.webp' },
   { slug: 'commodity-brokerage', blockType: 'serviceHero', field: 'heroImage', asset: 'commodities-basket.webp' },
