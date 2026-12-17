@@ -195,7 +195,6 @@ export interface Page {
          * Use below heading for split product/platform heroes.
          */
         breadcrumbPosition?: ('top' | 'bottom') | null;
-        showBottomBorder?: boolean | null;
         /**
          * Small text above the heading with a junction-mark icon.
          */
@@ -2696,7 +2695,6 @@ export interface PagesSelect<T extends boolean = true> {
                     id?: T;
                   };
               breadcrumbPosition?: T;
-              showBottomBorder?: T;
               eyebrow?: T;
               heading?: T;
               headingLineTwo?: T;
